@@ -4,12 +4,6 @@ on:
   push:
     tags:
       - '*-v*' # Triggers on e.g., fluent_navigation-v1.6.9
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: 'Tag to publish (e.g. fluent_navigation-v1.12.0)'
-        required: true
-        type: string
 
 jobs:
   publish:
@@ -52,7 +46,7 @@ jobs:
 
       - name: 🔍 Resolve Target Package and Directory
         run: |
-          TAG_NAME="${{ inputs.tag || github.ref_name }}"
+          TAG_NAME="${{ github.ref_name }}"
           echo "Triggered by tag: $TAG_NAME"
           
           # Extract package name by stripping the -v* version suffix
