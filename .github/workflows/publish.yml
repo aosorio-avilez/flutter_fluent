@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - '*-v*' # Triggers on e.g., fluent_navigation-v1.6.9
+  workflow_dispatch:
 
 jobs:
   publish:
