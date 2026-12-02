@@ -7,7 +7,10 @@ export 'package:go_router/go_router.dart'
         GoRouterState,
         NoTransitionPage,
         RouteBase,
-        ShellRoute;
+        ShellRoute,
+        StatefulNavigationShell,
+        StatefulShellBranch,
+        StatefulShellRoute;
 
 export 'src/navigation_module.dart';
 export 'src/registry_extension.dart';

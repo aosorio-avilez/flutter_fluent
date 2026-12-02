@@ -1,3 +1,7 @@
+## 1.12.0
+
+* **Feature**: Re-exported `StatefulNavigationShell`, `StatefulShellBranch`, and `StatefulShellRoute` from `fluent_navigation.dart`.
+
 ## 1.11.1
 
 * **Fix**: Integrated internal `FluentNavigatorObserver` to accurately track route stack changes and dispatch immediate notifications during imperative navigation (`pushTo` and `pop`).
