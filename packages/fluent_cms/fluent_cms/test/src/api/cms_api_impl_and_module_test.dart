@@ -159,7 +159,7 @@ void main() {
             cacheConfig: any(named: 'cacheConfig'),
           ),
         ).thenAnswer(
-          (_) async => Failure<dynamic>(
+          (_) async => const Failure<dynamic>(
             HttpError(message: 'Server Error', code: 500),
           ),
         );
