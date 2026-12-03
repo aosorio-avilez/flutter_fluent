@@ -4,8 +4,8 @@ import 'dart:isolate';
 import 'package:fluent_logger_api/fluent_logger_api.dart';
 import 'package:fluent_sdk/fluent_sdk.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter/widgets.dart';
 
 /// A function type that parses JSON content.
 typedef JsonParser = Future<Map<String, String>> Function(String content);
@@ -39,7 +39,7 @@ class FluentLocalization {
   /// The [path] indicates the directory where language JSON files are stored.
   /// Defaults to `assets/languages`.
   /// The [bundle] is used to load asset strings. Defaults to `rootBundle`.
-  FluentLocalization({
+  new({
     this.locale = const Locale('en'),
     this.path = defaultPath,
     AssetBundle? bundle,

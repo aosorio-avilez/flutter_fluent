@@ -11,7 +11,7 @@ final rootNavigatorKey = GlobalKey<NavigatorState>();
 
 /// Register and build all the fluent navigation dependencies
 class NavigationModule extends FluentModule {
-  const NavigationModule({
+  const new({
     this.redirect,
     this.initialLocation = '/',
     this.optionURLReflectsImperativeAPIs = true,
@@ -38,21 +38,17 @@ class NavigationModule extends FluentModule {
       ..registerLazySingleton<FluentNavigatorObserver>(
         (it) => FluentNavigatorObserver(),
       )
-      ..registerLazySingleton<GoRouter>(
-        (it) {
-          return GoRouter(
-            initialLocation: initialLocation,
-            navigatorKey: rootNavigatorKey,
-            observers: [it<FluentNavigatorObserver>()],
-            routes: it<InternalNavigationApi>().getRegisteredRoutes(),
-            redirect: (context, state) => redirect?.call(state.uri.toString()),
-            refreshListenable: refreshListenable,
-          );
-        },
-      )
-      ..registerSingleton<InternalNavigationApi>(
-        InternalNavigationApiImpl.new,
-      )
+      ..registerLazySingleton<GoRouter>((it) {
+        return GoRouter(
+          initialLocation: initialLocation,
+          navigatorKey: rootNavigatorKey,
+          observers: [it<FluentNavigatorObserver>()],
+          routes: it<InternalNavigationApi>().getRegisteredRoutes(),
+          redirect: (context, state) => redirect?.call(state.uri.toString()),
+          refreshListenable: refreshListenable,
+        );
+      })
+      ..registerSingleton<InternalNavigationApi>(InternalNavigationApiImpl.new)
       // Use lazy singleton to defer initialization
       // until the API is actually used.
       ..registerLazySingleton<NavigationApi>(

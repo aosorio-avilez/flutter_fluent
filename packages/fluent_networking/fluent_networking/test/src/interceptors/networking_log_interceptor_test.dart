@@ -5,16 +5,16 @@ import 'package:fluent_sdk/fluent_sdk.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:test/test.dart';
 
-class MockLoggerApi extends Mock implements LoggerApi {}
+class MockLoggerApi extends Mock implements LoggerApi;
 
 class MockRequestInterceptorHandler extends Mock
-    implements RequestInterceptorHandler {}
+    implements RequestInterceptorHandler;
 
 class MockResponseInterceptorHandler extends Mock
-    implements ResponseInterceptorHandler {}
+    implements ResponseInterceptorHandler;
 
 class MockErrorInterceptorHandler extends Mock
-    implements ErrorInterceptorHandler {}
+    implements ErrorInterceptorHandler;
 
 void main() {
   late MockLoggerApi mockLoggerApi;
@@ -46,9 +46,8 @@ void main() {
       interceptor.onRequest(options, handler);
 
       verify(
-        () => mockLoggerApi.logInfo(
-          any<String>(that: contains('HTTP REQUEST')),
-        ),
+        () =>
+            mockLoggerApi.logInfo(any<String>(that: contains('HTTP REQUEST'))),
       ).called(1);
       verify(
         () => mockLoggerApi.logInfo(
@@ -67,9 +66,7 @@ void main() {
       final options = RequestOptions(
         path: 'https://api.example.com',
         method: 'GET',
-        headers: {
-          'x-api-key': 'my-secret-key',
-        },
+        headers: {'x-api-key': 'my-secret-key'},
       );
       final handler = MockRequestInterceptorHandler();
 
@@ -81,9 +78,8 @@ void main() {
         ),
       ).called(1);
       verifyNever(
-        () => mockLoggerApi.logInfo(
-          any<String>(that: contains('my-secret-key')),
-        ),
+        () =>
+            mockLoggerApi.logInfo(any<String>(that: contains('my-secret-key'))),
       );
     });
 
@@ -106,16 +102,13 @@ void main() {
         ),
       ).called(1);
       verifyNever(
-        () => mockLoggerApi.logInfo(
-          any<String>(that: contains('my-api-key')),
-        ),
+        () => mockLoggerApi.logInfo(any<String>(that: contains('my-api-key'))),
       );
     });
 
     test('onRequest should redact default sensitive query parameters', () {
       final options = RequestOptions(
-        path:
-            'https://api.example.com?api_key=secret-key&token=my-token&password=my-password&q=flutter',
+        path: 'https://api.example.com?api_key=secret-key&token=my-token&password=my-password&q=flutter',
         method: 'GET',
       );
       final handler = MockRequestInterceptorHandler();
@@ -135,19 +128,13 @@ void main() {
         ),
       ).called(1);
       verifyNever(
-        () => mockLoggerApi.logInfo(
-          any<String>(that: contains('secret-key')),
-        ),
+        () => mockLoggerApi.logInfo(any<String>(that: contains('secret-key'))),
       );
       verifyNever(
-        () => mockLoggerApi.logInfo(
-          any<String>(that: contains('my-token')),
-        ),
+        () => mockLoggerApi.logInfo(any<String>(that: contains('my-token'))),
       );
       verifyNever(
-        () => mockLoggerApi.logInfo(
-          any<String>(that: contains('my-password')),
-        ),
+        () => mockLoggerApi.logInfo(any<String>(that: contains('my-password'))),
       );
       verify(() => handler.next(options)).called(1);
     });
@@ -171,9 +158,8 @@ void main() {
         ),
       ).called(1);
       verifyNever(
-        () => mockLoggerApi.logInfo(
-          any<String>(that: contains('secret-value')),
-        ),
+        () =>
+            mockLoggerApi.logInfo(any<String>(that: contains('secret-value'))),
       );
     });
 
@@ -221,10 +207,7 @@ void main() {
       final options = RequestOptions(
         path: 'https://api.example.com',
         method: 'POST',
-        data: {
-          'password': 'secret-password',
-          'custom_key': 'secret-custom',
-        },
+        data: {'password': 'secret-password', 'custom_key': 'secret-custom'},
       );
       final handler = MockRequestInterceptorHandler();
 
@@ -241,9 +224,8 @@ void main() {
         ),
       );
       verifyNever(
-        () => mockLoggerApi.logInfo(
-          any<String>(that: contains('secret-custom')),
-        ),
+        () =>
+            mockLoggerApi.logInfo(any<String>(that: contains('secret-custom'))),
       );
     });
 
@@ -254,10 +236,7 @@ void main() {
       );
       final response = Response<dynamic>(
         requestOptions: RequestOptions(path: 'https://api.example.com'),
-        data: {
-          'public': 'data',
-          'secret': 'hidden',
-        },
+        data: {'public': 'data', 'secret': 'hidden'},
       );
       final handler = MockResponseInterceptorHandler();
 
@@ -269,9 +248,7 @@ void main() {
         ),
       ).called(1);
       verifyNever(
-        () => mockLoggerApi.logInfo(
-          any<String>(that: contains('hidden')),
-        ),
+        () => mockLoggerApi.logInfo(any<String>(that: contains('hidden'))),
       );
     });
 
@@ -290,9 +267,8 @@ void main() {
       interceptor.onResponse(response, handler);
 
       verify(
-        () => mockLoggerApi.logInfo(
-          any<String>(that: contains('HTTP RESPONSE')),
-        ),
+        () =>
+            mockLoggerApi.logInfo(any<String>(that: contains('HTTP RESPONSE'))),
       ).called(1);
       verify(
         () => mockLoggerApi.logInfo(
@@ -300,14 +276,10 @@ void main() {
         ),
       ).called(1);
       verify(
-        () => mockLoggerApi.logInfo(
-          any<String>(that: contains('success')),
-        ),
+        () => mockLoggerApi.logInfo(any<String>(that: contains('success'))),
       ).called(1);
       verifyNever(
-        () => mockLoggerApi.logInfo(
-          any<String>(that: contains('session=123')),
-        ),
+        () => mockLoggerApi.logInfo(any<String>(that: contains('session=123'))),
       );
       verify(() => handler.next(response)).called(1);
     });
@@ -509,10 +481,7 @@ void main() {
       );
       final handler = MockRequestInterceptorHandler();
 
-      expect(
-        () => interceptor.onRequest(options, handler),
-        returnsNormally,
-      );
+      expect(() => interceptor.onRequest(options, handler), returnsNormally);
       verify(() => handler.next(options)).called(1);
       verify(
         () => mockLoggerApi.logError(
@@ -533,10 +502,7 @@ void main() {
       );
       final handler = MockResponseInterceptorHandler();
 
-      expect(
-        () => interceptor.onResponse(response, handler),
-        returnsNormally,
-      );
+      expect(() => interceptor.onResponse(response, handler), returnsNormally);
       verify(() => handler.next(response)).called(1);
       verify(
         () => mockLoggerApi.logError(
@@ -560,10 +526,7 @@ void main() {
       );
       final handler = MockErrorInterceptorHandler();
 
-      expect(
-        () => interceptor.onError(err, handler),
-        returnsNormally,
-      );
+      expect(() => interceptor.onError(err, handler), returnsNormally);
       verify(() => handler.next(err)).called(1);
       verify(
         () => mockLoggerApi.logError(

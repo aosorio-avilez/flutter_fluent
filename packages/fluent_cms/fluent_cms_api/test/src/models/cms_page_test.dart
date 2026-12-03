@@ -117,10 +117,10 @@ void main() {
       expect(page.cacheTtlSeconds, 600);
       expect(page.refreshable, isTrue);
       expect(page.preserveStateOnRefresh, isTrue);
-      expect(
-        page.dataContext?['user'],
-        {'firstName': 'Alfonso', 'tier': 'Gold'},
-      );
+      expect(page.dataContext?['user'], {
+        'firstName': 'Alfonso',
+        'tier': 'Gold',
+      });
 
       final walletSource = page.asyncSources?['wallet'];
       expect(walletSource, isNotNull);
@@ -149,9 +149,7 @@ void main() {
         refreshable: true,
         preserveStateOnRefresh: false,
         dataContext: const {'k': 'v'},
-        asyncSources: const {
-          'src': AsyncSource(endpoint: '/api'),
-        },
+        asyncSources: const {'src': AsyncSource(endpoint: '/api')},
       );
       expect(updatedPage.pageId, 'updated_page');
       expect(updatedPage.cacheTtlSeconds, 300);

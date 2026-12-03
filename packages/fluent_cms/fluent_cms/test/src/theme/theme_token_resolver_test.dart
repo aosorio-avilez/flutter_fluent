@@ -1,6 +1,6 @@
 import 'package:fluent_cms/fluent_cms.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('ThemeTokenResolver', () {
@@ -65,10 +65,10 @@ void main() {
           Theme.of(lightCtx).colorScheme.primary,
         );
         expect(
-          resolver.resolveColor(
-            lightCtx,
-            const <String, dynamic>{'light': '#123456', 'dark': '#654321'},
-          ),
+          resolver.resolveColor(lightCtx, const <String, dynamic>{
+            'light': '#123456',
+            'dark': '#654321',
+          }),
           const Color(0xFF123456),
         );
         expect(
@@ -106,32 +106,25 @@ void main() {
           const EdgeInsets.all(14),
         );
         expect(
-          resolver.resolveEdgeInsets(
-            const <String, dynamic>{'all': r'$spacingSm'},
-            context: lightCtx,
-          ),
+          resolver.resolveEdgeInsets(const <String, dynamic>{
+            'all': r'$spacingSm',
+          }, context: lightCtx),
           const EdgeInsets.all(8),
         );
         expect(
-          resolver.resolveEdgeInsets(
-            const <String, dynamic>{
-              'horizontal': r'$spacingMd',
-              'vertical': r'$spacingXs',
-            },
-            context: lightCtx,
-          ),
+          resolver.resolveEdgeInsets(const <String, dynamic>{
+            'horizontal': r'$spacingMd',
+            'vertical': r'$spacingXs',
+          }, context: lightCtx),
           const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         );
         expect(
-          resolver.resolveEdgeInsets(
-            const <String, dynamic>{
-              'left': 2,
-              'top': 4,
-              'right': 6,
-              'bottom': 8,
-            },
-            context: lightCtx,
-          ),
+          resolver.resolveEdgeInsets(const <String, dynamic>{
+            'left': 2,
+            'top': 4,
+            'right': 6,
+            'bottom': 8,
+          }, context: lightCtx),
           const EdgeInsets.fromLTRB(2, 4, 6, 8),
         );
 
@@ -172,17 +165,11 @@ void main() {
         );
 
         // CmsProps integration via tokenLookup
-        final cmsProps = CmsProps(
-          const <String, dynamic>{
-            'bg': r'$surfaceSecondary',
-            'pad': r'$spacingLg',
-          },
-          tokenLookup: resolver.resolveToken,
-        );
-        expect(
-          cmsProps.getColor(lightCtx, 'bg'),
-          const Color(0xFFF5F7FA),
-        );
+        final cmsProps = CmsProps(const <String, dynamic>{
+          'bg': r'$surfaceSecondary',
+          'pad': r'$spacingLg',
+        }, tokenLookup: resolver.resolveToken);
+        expect(cmsProps.getColor(lightCtx, 'bg'), const Color(0xFFF5F7FA));
         expect(
           cmsProps.getEdgeInsets('pad', context: lightCtx),
           const EdgeInsets.all(24),
@@ -212,10 +199,10 @@ void main() {
           const Color(0xFF8899AA),
         );
         expect(
-          resolver.resolveColor(
-            darkCtx,
-            const <String, dynamic>{'light': '#123456', 'dark': '#654321'},
-          ),
+          resolver.resolveColor(darkCtx, const <String, dynamic>{
+            'light': '#123456',
+            'dark': '#654321',
+          }),
           const Color(0xFF654321),
         );
       },

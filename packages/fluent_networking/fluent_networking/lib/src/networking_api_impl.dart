@@ -4,7 +4,7 @@ import 'package:fluent_networking/src/interceptors/networking_cache_interceptor.
 import 'package:fluent_networking/src/interceptors/networking_retry_interceptor.dart';
 
 class NetworkingApiImpl extends NetworkingApi {
-  NetworkingApiImpl(this._httpClient);
+  new(this._httpClient);
 
   final Dio _httpClient;
 
@@ -147,11 +147,7 @@ class NetworkingApiImpl extends NetworkingApi {
     } on DioException catch (e) {
       return Failure(_mapDioError(e));
     } on Object catch (e) {
-      return Failure(
-        HttpError(
-          message: 'Unexpected Error: $e',
-        ),
-      );
+      return Failure(HttpError(message: 'Unexpected Error: $e'));
     }
   }
 

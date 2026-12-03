@@ -1,6 +1,6 @@
 import 'package:fluent_localization/src/fluent_localization.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 /// A [LocalizationsDelegate] for [FluentLocalization].
 ///
@@ -19,7 +19,7 @@ class FluentLocalizationDelegate
   /// [locale] is an optional specific locale to load,
   /// overriding the system locale.
   /// [assetBundle] is an optional asset bundle to load localization files from.
-  const FluentLocalizationDelegate({
+  const new({
     this.supportedLocales = const [Locale('en')],
     this.path = defaultPath,
     this.locale,

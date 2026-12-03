@@ -7,7 +7,7 @@ import 'package:fluent_cms_api/fluent_cms_api.dart';
 /// calling thread and offloads payloads `>= 50KB` to [Isolate.run].
 class HybridCmsJsonParser {
   /// Creates a `const` [HybridCmsJsonParser].
-  const HybridCmsJsonParser();
+  const new();
 
   /// Payload length threshold in characters (`50,000`) for switching to
   /// [Isolate.run].

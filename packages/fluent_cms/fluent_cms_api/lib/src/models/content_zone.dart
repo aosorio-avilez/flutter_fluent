@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 @immutable
 class ContentZone extends Equatable {
   /// Creates a [ContentZone].
-  const ContentZone({
+  const new({
     this.pinned = false,
     this.stickyBottom = false,
     this.visibleWhen,
@@ -15,7 +15,7 @@ class ContentZone extends Equatable {
   });
 
   /// Deserializes a [ContentZone] from a JSON map.
-  factory ContentZone.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     final parsedModules = <ModuleNode>[];
     final rawModules = json['modules'];
     if (rawModules is List) {

@@ -1,7 +1,7 @@
 name: flutter_fluent
 
 environment:
-  sdk: '^3.9.2'
+  sdk: '^3.14.0'
 
 workspace:
   - packages/fluent_cms/fluent_cms
@@ -26,7 +26,7 @@ workspace:
   - packages/fluent_sdk/example
 
 dev_dependencies:
-  melos: ^7.4.0
+  melos: ^8.5.0
 
 melos:
   command:

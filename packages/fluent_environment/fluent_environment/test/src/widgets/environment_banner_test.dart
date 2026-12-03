@@ -1,14 +1,14 @@
 import 'package:fluent_environment/fluent_environment.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../mocks/environment_api_mock.dart';
 
-class MockEnvironment extends Mock implements Environment {}
+class MockEnvironment extends Mock implements Environment;
 
-class BuildContextFake extends Fake implements BuildContext {}
+class BuildContextFake extends Fake implements BuildContext;
 
 void main() {
   setUpAll(() {
@@ -22,9 +22,8 @@ void main() {
     mockEnv = MockEnvironment();
     mockEnvApi = EnvironmentApiMock();
 
-    when(() => mockEnvApi.environmentNotifier).thenReturn(
-      ValueNotifier(mockEnv),
-    );
+    when(() => mockEnvApi.environmentNotifier)
+        .thenReturn(ValueNotifier(mockEnv));
     Fluent.mock<EnvironmentApi>(mockEnvApi);
   });
 
@@ -128,9 +127,7 @@ void main() {
 
   testWidgets(
     'should call showInspector on long press when enableInspector is true',
-    (
-      tester,
-    ) async {
+    (tester) async {
       // Arrange
       when(() => mockEnv.type).thenReturn(EnvironmentType.dev);
       when(() => mockEnv.name).thenReturn('DEV');
@@ -265,11 +262,7 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(
         debugShowCheckedModeBanner: false,
-        home: Scaffold(
-          body: EnvironmentBanner(
-            child: Text('Content'),
-          ),
-        ),
+        home: Scaffold(body: EnvironmentBanner(child: Text('Content'))),
       ),
     );
 
@@ -290,48 +283,47 @@ void main() {
     expect(bannerWidget.color, Colors.orange);
   });
 
-  testWidgets(
-    'should trigger medium haptic feedback on long press',
-    (tester) async {
-      // Arrange
-      final log = <MethodCall>[];
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        SystemChannels.platform,
-        (methodCall) async {
-          log.add(methodCall);
-          return null;
-        },
-      );
+  testWidgets('should trigger medium haptic feedback on long press', (
+    tester,
+  ) async {
+    // Arrange
+    final log = <MethodCall>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (methodCall) async {
+        log.add(methodCall);
+        return null;
+      },
+    );
 
-      when(() => mockEnv.type).thenReturn(EnvironmentType.dev);
-      when(() => mockEnv.name).thenReturn('DEV');
-      when(() => mockEnv.color).thenReturn(Colors.red);
-      when(() => mockEnvApi.environment).thenReturn(mockEnv);
-      when(() => mockEnvApi.showInspector(any())).thenAnswer((_) async {});
+    when(() => mockEnv.type).thenReturn(EnvironmentType.dev);
+    when(() => mockEnv.name).thenReturn('DEV');
+    when(() => mockEnv.color).thenReturn(Colors.red);
+    when(() => mockEnvApi.environment).thenReturn(mockEnv);
+    when(() => mockEnvApi.showInspector(any())).thenAnswer((_) async {});
 
-      // Act
-      await tester.pumpWidget(
-        const MaterialApp(
-          debugShowCheckedModeBanner: false,
-          home: Scaffold(
-            body: EnvironmentBanner(
-              enableInspector: true,
-              child: Text('Content'),
-            ),
+    // Act
+    await tester.pumpWidget(
+      const MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: Scaffold(
+          body: EnvironmentBanner(
+            enableInspector: true,
+            child: Text('Content'),
           ),
         ),
-      );
+      ),
+    );
 
-      await tester.longPress(find.byType(Banner));
-      await tester.pump();
+    await tester.longPress(find.byType(Banner));
+    await tester.pump();
 
-      // Assert
-      final hapticCall = log.firstWhere(
-        (call) => call.method == 'HapticFeedback.vibrate',
-      );
-      expect(hapticCall.arguments, 'HapticFeedbackType.mediumImpact');
-    },
-  );
+    // Assert
+    final hapticCall = log.firstWhere(
+      (call) => call.method == 'HapticFeedback.vibrate',
+    );
+    expect(hapticCall.arguments, 'HapticFeedbackType.mediumImpact');
+  });
 
   testWidgets(
     'should render explicit environment even without EnvironmentApi registered',

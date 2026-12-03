@@ -3,14 +3,14 @@ import 'package:fluent_environment_api/fluent_environment_api.dart';
 import 'package:fluent_logger_api/fluent_logger_api.dart';
 import 'package:fluent_networking_api/fluent_networking_api.dart';
 import 'package:fluent_sdk/fluent_sdk.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../mocks/cms_mocks.dart';
 
 class _TestModule extends SduiModule {
-  const _TestModule();
+  const new();
 
   @override
   String get type => 'test_banner';
@@ -26,18 +26,13 @@ class _TestPipe extends PipeTransformer {
   String get name => 'upper';
 
   @override
-  Object? transform(
-    Object? value, {
-    String? argument,
-    BuildContext? context,
-  }) => value?.toString().toUpperCase();
+  Object? transform(Object? value, {String? argument, BuildContext? context}) =>
+      value?.toString().toUpperCase();
 }
 
 void main() {
   setUpAll(() {
-    registerFallbackValue(
-      EnvironmentAction(label: 'dummy', onTap: (_) {}),
-    );
+    registerFallbackValue(EnvironmentAction(label: 'dummy', onTap: (_) {}));
   });
 
   group('CmsApiImpl', () {
@@ -96,9 +91,7 @@ void main() {
         final api = CmsApiImpl(
           logger: logger,
           networkingApi: networking,
-          config: const CmsConfig(
-            allowedHosts: {'api.fluent.mx'},
-          ),
+          config: const CmsConfig(allowedHosts: {'api.fluent.mx'}),
         );
 
         when(
@@ -217,9 +210,9 @@ void main() {
 
         Registry Function(Registry)? capturedFactory;
 
-        when(
-          () => registry.registerLazySingleton<CmsApi>(any()),
-        ).thenAnswer((invocation) {
+        when(() => registry.registerLazySingleton<CmsApi>(any())).thenAnswer((
+          invocation,
+        ) {
           final fn =
               invocation.positionalArguments.first as CmsApi Function(Registry);
           capturedFactory = (reg) {
@@ -263,4 +256,4 @@ void main() {
   });
 }
 
-class _FakeBuildContext extends Fake implements BuildContext {}
+class _FakeBuildContext extends Fake implements BuildContext;

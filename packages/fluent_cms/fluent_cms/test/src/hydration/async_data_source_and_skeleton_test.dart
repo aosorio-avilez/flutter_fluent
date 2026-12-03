@@ -2,14 +2,14 @@ import 'dart:async';
 
 import 'package:fluent_cms/fluent_cms.dart';
 import 'package:fluent_networking_api/fluent_networking_api.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../mocks/cms_mocks.dart';
 
 class _SkeletonTestModule extends SduiModule {
-  const _SkeletonTestModule();
+  const new();
 
   @override
   String get type => 'wallet_banner';
@@ -86,9 +86,7 @@ void main() {
           '/v1/get-json?page=1',
           cacheConfig: any<CacheConfig>(named: 'cacheConfig'),
         ),
-      ).thenAnswer(
-        (_) async => const Success<dynamic>('{"balance": 500}'),
-      );
+      ).thenAnswer((_) async => const Success<dynamic>('{"balance": 500}'));
 
       expect(
         await netSource.fetch(
@@ -148,11 +146,7 @@ void main() {
         var callCount = 0;
         final dataSource = NetworkingAsyncDataSource(
           customFetcher:
-              (
-                source, {
-                forceRefresh = false,
-                queryParameters,
-              }) async {
+              (source, {forceRefresh = false, queryParameters}) async {
                 callCount++;
                 await Future<void>.delayed(const Duration(milliseconds: 20));
                 return <String, dynamic>{'balance': 100 * callCount};

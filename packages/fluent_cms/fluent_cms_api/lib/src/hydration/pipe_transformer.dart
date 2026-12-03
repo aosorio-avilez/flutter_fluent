@@ -6,9 +6,5 @@ abstract class PipeTransformer {
   String get name;
 
   /// Transforms [value] using an optional [argument] and [context].
-  Object? transform(
-    Object? value, {
-    String? argument,
-    BuildContext? context,
-  });
+  Object? transform(Object? value, {String? argument, BuildContext? context});
 }

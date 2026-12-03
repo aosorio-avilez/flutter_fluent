@@ -12,9 +12,7 @@ import 'package:flutter/widgets.dart';
 ///   paths.
 class SinglePassExpressionResolver {
   /// Creates a [SinglePassExpressionResolver].
-  const SinglePassExpressionResolver({
-    required this.pipeRegistry,
-  });
+  const new({required this.pipeRegistry});
 
   /// Single precompiled regular expression matching `{{expression}}`.
   static final RegExp _tokenRegExp = RegExp(r'\{\{([^}]+)\}\}');
@@ -68,11 +66,7 @@ class SinglePassExpressionResolver {
       final trimmed = value.trim();
       if (_isSingleStandaloneToken(trimmed)) {
         final inner = trimmed.substring(2, trimmed.length - 2);
-        final evaluated = evaluateExpression(
-          inner,
-          scope,
-          context: context,
-        );
+        final evaluated = evaluateExpression(inner, scope, context: context);
         return evaluated ?? '';
       }
 
@@ -118,11 +112,7 @@ class SinglePassExpressionResolver {
     Map<String, dynamic>? mutated;
     for (final entry in props.entries) {
       final originalVal = entry.value;
-      final resolvedVal = resolveValue(
-        originalVal,
-        scope,
-        context: context,
-      );
+      final resolvedVal = resolveValue(originalVal, scope, context: context);
       if (!identical(resolvedVal, originalVal)) {
         mutated ??= Map<String, dynamic>.of(props);
         mutated[entry.key] = resolvedVal;
@@ -143,11 +133,7 @@ class SinglePassExpressionResolver {
     final len = items.length;
     for (var i = 0; i < len; i++) {
       final originalVal = items[i];
-      final resolvedVal = resolveValue(
-        originalVal,
-        scope,
-        context: context,
-      );
+      final resolvedVal = resolveValue(originalVal, scope, context: context);
       if (!identical(resolvedVal, originalVal)) {
         mutated ??= List<Object?>.of(items);
         mutated[i] = resolvedVal;

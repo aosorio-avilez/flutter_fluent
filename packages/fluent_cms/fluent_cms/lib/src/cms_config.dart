@@ -5,32 +5,29 @@ import 'package:fluent_cms_api/fluent_cms_api.dart';
 import 'package:flutter/foundation.dart';
 
 /// Callback used to handle declarative `'navigation'` actions.
-typedef CmsNavigationHandler =
-    Future<bool> Function(
-      String target,
-      Map<String, dynamic>? payload,
-    );
+typedef CmsNavigationHandler = Future<bool> Function(
+  String target,
+  Map<String, dynamic>? payload,
+);
 
 /// Callback used to handle validated `'external_url'` actions.
-typedef CmsExternalUrlHandler =
-    Future<bool> Function(
-      Uri uri,
-      Map<String, dynamic>? payload,
-    );
+typedef CmsExternalUrlHandler = Future<bool> Function(
+  Uri uri,
+  Map<String, dynamic>? payload,
+);
 
 /// Optional custom fetcher for raw page JSON strings when `NetworkingApi` is
 /// not used or overridden.
-typedef CmsPageJsonFetcher =
-    Future<String> Function(
-      String pageIdOrEndpoint, {
-      bool forceRefresh,
-    });
+typedef CmsPageJsonFetcher = Future<String> Function(
+  String pageIdOrEndpoint, {
+  bool forceRefresh,
+});
 
 /// Global configuration for `CmsModule` and the `fluent_cms` engine.
 @immutable
 class CmsConfig {
   /// Creates a [CmsConfig].
-  const CmsConfig({
+  const new({
     this.hydrate = false,
     this.hydrationEngine,
     this.mobileMaxWidth = 600,

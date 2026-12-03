@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:fluent_environment_api/fluent_environment_api.dart';
 import 'package:fluent_sdk/fluent_sdk.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A widget that displays an environment banner if
 /// the current environment is not production.
@@ -20,7 +20,7 @@ class EnvironmentBanner extends StatelessWidget {
   /// The [environment] can be optionally provided; if null, it defaults to
   /// the environment retrieved from `Fluent.get<EnvironmentApi>()`.
   /// The [location] determines where the banner is displayed.
-  const EnvironmentBanner({
+  const new({
     required this.child,
     this.environment,
     this.location = BannerLocation.bottomEnd,
@@ -151,10 +151,7 @@ class EnvironmentBanner extends StatelessWidget {
                       ),
                     );
                   },
-                  child: const SizedBox(
-                    width: 80,
-                    height: 80,
-                  ),
+                  child: const SizedBox(width: 80, height: 80),
                 ),
               ),
             ),
@@ -163,10 +160,7 @@ class EnvironmentBanner extends StatelessWidget {
       );
     }
 
-    return Semantics(
-      label: 'Environment: ${env.name}',
-      child: content,
-    );
+    return Semantics(label: 'Environment: ${env.name}', child: content);
   }
 
   AlignmentGeometry _getAlignmentFromLocation(BannerLocation location) {

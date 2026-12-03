@@ -5,7 +5,7 @@ import 'package:fluent_localization/src/generator/string_utils.dart';
 
 /// A class that generates type-safe localization keys from JSON files.
 class LocalizationGenerator {
-  const LocalizationGenerator({
+  const new({
     this.inputPath = 'assets/languages',
     this.outputPath = 'lib/localization_keys.g.dart',
     this.baseLocale = 'en',

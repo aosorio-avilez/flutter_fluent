@@ -5,7 +5,7 @@ resolution: workspace
 repository: https://github.com/aosorio-avilez/flutter_fluent/tree/main/packages/fluent_logger/fluent_logger
 
 environment:
-  sdk: '^3.9.2'
+  sdk: '^3.14.0'
 
 dependencies:
   fluent_sdk: ^0.8.0
@@ -14,5 +14,5 @@ dependencies:
 
 dev_dependencies:
   test: ^1.25.2
-  very_good_analysis: ^10.0.0
+  very_good_analysis: ^11.0.0
   mocktail: ^1.0.3

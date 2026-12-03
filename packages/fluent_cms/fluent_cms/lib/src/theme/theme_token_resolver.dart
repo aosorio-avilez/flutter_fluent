@@ -1,10 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class _AdaptiveColorPair {
-  const _AdaptiveColorPair({
-    required this.light,
-    required this.dark,
-  });
+  const new({required this.light, required this.dark});
 
   final Color light;
   final Color dark;
@@ -19,7 +16,7 @@ class _AdaptiveColorPair {
 class ThemeTokenResolver {
   /// Creates a [ThemeTokenResolver] pre-populated with standard semantic
   /// design tokens.
-  ThemeTokenResolver({
+  new({
     Map<String, Color>? lightColors,
     Map<String, Color>? darkColors,
     Map<String, EdgeInsets>? spacingTokens,
@@ -128,11 +125,7 @@ class ThemeTokenResolver {
   }
 
   /// Registers or overrides an adaptive color token (e.g. `'$brandPrimary'`).
-  void registerColorToken(
-    String token, {
-    required Color light,
-    Color? dark,
-  }) {
+  void registerColorToken(String token, {required Color light, Color? dark}) {
     _colorTokens[_normalizeTokenName(token)] = _AdaptiveColorPair(
       light: light,
       dark: dark ?? light,

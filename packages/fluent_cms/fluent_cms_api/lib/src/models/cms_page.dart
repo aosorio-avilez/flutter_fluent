@@ -8,7 +8,7 @@ import 'package:flutter/foundation.dart';
 @immutable
 class CmsPage extends Equatable {
   /// Creates a [CmsPage].
-  const CmsPage({
+  const new({
     required this.pageId,
     required this.layout,
     required this.zones,
@@ -21,7 +21,7 @@ class CmsPage extends Equatable {
   });
 
   /// Deserializes a [CmsPage] from a JSON map.
-  factory CmsPage.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     Map<String, dynamic>? parsedDataContext;
     final rawDataContext = json['dataContext'];
     if (rawDataContext is Map) {

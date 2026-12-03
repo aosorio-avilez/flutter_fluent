@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 @immutable
 class NoOpHydrationEngine implements HydrationEngine {
   /// Creates a `const` [NoOpHydrationEngine].
-  const NoOpHydrationEngine();
+  const new();
 
   @override
   @pragma('vm:prefer-inline')

@@ -8,7 +8,7 @@ import 'package:fluent_cms/src/widgets/responsive_zone_layout.dart';
 import 'package:fluent_cms_api/fluent_cms_api.dart';
 import 'package:fluent_environment_api/fluent_environment_api.dart';
 import 'package:fluent_sdk/fluent_sdk.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Primary omnichannel SDUI page renderer built on top of `CustomScrollView`
 /// and `Slivers`.
@@ -25,7 +25,7 @@ import 'package:flutter/material.dart';
 ///   sheets.
 class CmsPageView extends StatefulWidget {
   /// Creates a [CmsPageView] from an in-memory [page] or remote [pageEndpoint].
-  const CmsPageView({
+  const new({
     this.page,
     this.pageEndpoint,
     this.cmsApi,

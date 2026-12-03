@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Forward-compatible fallback widget rendered when a module is unknown,
 /// violates `ZoneConstraints`, or throws an error during build.
@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 /// or when [showDiagnostics] is `false`.
 class FallbackModuleWidget extends StatelessWidget {
   /// Creates a [FallbackModuleWidget].
-  const FallbackModuleWidget({
+  const new({
     required this.moduleId,
     required this.moduleType,
     required this.reason,

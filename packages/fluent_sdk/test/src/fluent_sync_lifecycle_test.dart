@@ -2,7 +2,7 @@ import 'package:fluent_sdk/fluent_sdk.dart';
 import 'package:test/test.dart';
 
 class SyncTestModule extends FluentModule {
-  SyncTestModule(this.name, this.log);
+  new(this.name, this.log);
   final List<String> log;
   final String name;
 

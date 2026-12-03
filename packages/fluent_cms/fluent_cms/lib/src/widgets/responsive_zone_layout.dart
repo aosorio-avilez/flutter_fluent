@@ -10,13 +10,13 @@ import 'package:fluent_cms/src/widgets/repeater_module.dart';
 import 'package:fluent_cms_api/fluent_cms_api.dart';
 import 'package:fluent_logger_api/fluent_logger_api.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Renders a single [ContentZone] as a box widget (used inside `grid_12_cols`
 /// columns, `pinned` headers, `stickyBottom` bars, and `modal_zone` sheets).
 class CmsZoneBoxWidget extends StatelessWidget {
   /// Creates a [CmsZoneBoxWidget].
-  const CmsZoneBoxWidget({
+  const new({
     required this.zoneId,
     required this.zone,
     required this.breakpoint,
@@ -212,13 +212,10 @@ class CmsZoneBoxWidget extends StatelessWidget {
 /// multi-column layout on Tablet/Desktop).
 class ResponsiveZoneLayout {
   /// Creates a [ResponsiveZoneLayout].
-  const ResponsiveZoneLayout._();
+  const new _();
 
   /// Resolves the active [CmsBreakpoint] for [maxWidth] using [config].
-  static CmsBreakpoint resolveBreakpoint(
-    double maxWidth,
-    CmsConfig config,
-  ) {
+  static CmsBreakpoint resolveBreakpoint(double maxWidth, CmsConfig config) {
     return CmsBreakpoint.fromWidth(
       maxWidth,
       mobileMaxWidth: config.mobileMaxWidth,
@@ -547,10 +544,7 @@ class ResponsiveZoneLayout {
 }
 
 class _DebugZoneBorder extends StatelessWidget {
-  const _DebugZoneBorder({
-    required this.zoneId,
-    required this.child,
-  });
+  const new({required this.zoneId, required this.child});
 
   final String zoneId;
   final Widget child;
@@ -560,10 +554,7 @@ class _DebugZoneBorder extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.all(2),
       decoration: BoxDecoration(
-        border: Border.all(
-          color: const Color(0xFF7B61FF),
-          width: 1.5,
-        ),
+        border: Border.all(color: const Color(0xFF7B61FF), width: 1.5),
       ),
       child: Stack(
         children: [
@@ -573,10 +564,7 @@ class _DebugZoneBorder extends StatelessWidget {
             right: 0,
             child: IgnorePointer(
               child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 6,
-                  vertical: 2,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 color: const Color(0xCC7B61FF),
                 child: Text(
                   'zone:$zoneId',

@@ -6,7 +6,7 @@ import 'package:fluent_logger_api/fluent_logger_api.dart';
 /// is disabled (via configuration or production environment).
 class NoOpLoggerApiImpl extends LoggerApi {
   /// Creates a [NoOpLoggerApiImpl].
-  const NoOpLoggerApiImpl();
+  const new();
 
   @override
   @pragma('vm:prefer-inline')

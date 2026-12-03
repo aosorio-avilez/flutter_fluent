@@ -73,9 +73,7 @@ void main() {
           },
           'membership': <String, dynamic>{'active': true},
         },
-        clientContext: const <String, dynamic>{
-          'platform': 'ios',
-        },
+        clientContext: const <String, dynamic>{'platform': 'ios'},
         stateValues: const <String, dynamic>{
           'searchQuery': 'shoes',
           'filterCount': 2,
@@ -122,10 +120,7 @@ void main() {
         isTrue,
       );
       expect(
-        ConditionEvaluator.evaluate(
-          '{{data.user.tags.0}} == "vip"',
-          scope,
-        ),
+        ConditionEvaluator.evaluate('{{data.user.tags.0}} == "vip"', scope),
         isTrue,
       );
       expect(

@@ -6,7 +6,7 @@ import 'package:equatable/equatable.dart';
 /// This allows for explicit handling of both success and failure cases,
 /// making the return types more robust and readable.
 sealed class ResponseResult<T> extends Equatable {
-  const ResponseResult();
+  const new();
 
   @override
   List<Object?> get props => const [];
@@ -17,7 +17,7 @@ sealed class ResponseResult<T> extends Equatable {
 /// Contains the data returned by the successful operation.
 class Success<T> extends ResponseResult<T> {
   /// Creates a [Success] with the given [data].
-  const Success(this.data);
+  const new(this.data);
 
   /// The data returned by the successful operation.
   final T data;
@@ -31,7 +31,7 @@ class Success<T> extends ResponseResult<T> {
 /// Contains an [HttpError] object detailing the nature of the failure.
 class Failure<T> extends ResponseResult<T> {
   /// Creates a [Failure] with the given [error].
-  const Failure(this.error);
+  const new(this.error);
 
   /// The error information describing the failure.
   final HttpError error;
@@ -44,7 +44,7 @@ class Failure<T> extends ResponseResult<T> {
 class HttpError extends Equatable {
   /// Creates an [HttpError] with a required [message]
   /// and optional [code] and [data].
-  const HttpError({required this.message, this.code, this.data});
+  const new({required this.message, this.code, this.data});
 
   /// An optional HTTP status code or a custom error code.
   final int? code;

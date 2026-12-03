@@ -2,17 +2,13 @@ import 'dart:async';
 
 import 'package:fluent_cms/src/hydration/async_data_source_manager.dart';
 import 'package:fluent_cms_api/fluent_cms_api.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Default lightweight skeleton placeholder rendered while a module's
 /// `requiresData` dependencies are still resolving.
 class DefaultCmsSkeletonWidget extends StatelessWidget {
   /// Creates a [DefaultCmsSkeletonWidget].
-  const DefaultCmsSkeletonWidget({
-    required this.node,
-    this.height = 88,
-    super.key,
-  });
+  const new({required this.node, this.height = 88, super.key});
 
   /// Module node awaiting async data.
   final ModuleNode node;
@@ -48,7 +44,7 @@ class DefaultCmsSkeletonWidget extends StatelessWidget {
 /// when `hideOnError` is `true` and a dependency fails without fallback.
 class AutoSkeletonModuleWrapper extends StatefulWidget {
   /// Creates an [AutoSkeletonModuleWrapper].
-  const AutoSkeletonModuleWrapper({
+  const new({
     required this.node,
     required this.childBuilder,
     this.module,

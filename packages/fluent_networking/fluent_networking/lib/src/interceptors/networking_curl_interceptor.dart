@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:fluent_logger_api/fluent_logger_api.dart';
 
@@ -9,13 +10,12 @@ import 'package:fluent_logger_api/fluent_logger_api.dart';
 /// using the [LoggerApi] for output.
 class NetworkingCurlInterceptor extends Interceptor {
   /// Creates a [NetworkingCurlInterceptor].
-  NetworkingCurlInterceptor({
-    required LoggerApi? logger,
+  new({
+    required this._logger,
     Set<String>? sensitiveHeaders,
     Set<String>? sensitiveBodyKeys,
     Set<String>? sensitiveQueryParams,
-  }) : _logger = logger,
-       _sensitiveHeaders = {
+  }) : _sensitiveHeaders = {
          ..._defaultSensitiveHeaders,
          if (sensitiveHeaders != null)
            ...sensitiveHeaders.map((e) => e.toLowerCase()),
@@ -150,12 +150,10 @@ class NetworkingCurlInterceptor extends Interceptor {
       curlStr = curlStr.substring(0, curlStr.length - 1).trim();
     }
 
-    _logger.logInfo(
-      '''
+    _logger.logInfo('''
 ┌ HTTP cURL COMMAND ──────────────────────────────────────────────
 $curlStr
-└──────────────────────────────────────────────────────────────────''',
-    );
+└──────────────────────────────────────────────────────────────────''');
   }
 
   String _sanitizeUri(Uri uri) {
@@ -168,9 +166,7 @@ $curlStr
       final isSensitive = _sensitiveQueryParams.contains(key.toLowerCase());
 
       if (isSensitive) {
-        queryParameters ??= Map<String, List<String>>.of(
-          queryParametersAll,
-        );
+        queryParameters ??= Map<String, List<String>>.of(queryParametersAll);
         queryParameters[key] = ['***REDACTED***'];
       }
     }

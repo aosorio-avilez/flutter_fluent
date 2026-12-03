@@ -2,23 +2,19 @@ import 'package:equatable/equatable.dart';
 import 'package:fluent_cms_api/src/models/responsive_layout_config.dart';
 import 'package:fluent_cms_api/src/state/cms_page_store.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Callback used to resolve a semantic design token (e.g. `'$surfacePrimary'`).
-typedef ThemeTokenLookup =
-    Object? Function(
-      BuildContext? context,
-      String token,
-    );
+typedef ThemeTokenLookup = Object? Function(
+  BuildContext? context,
+  String token,
+);
 
 /// Type-safe, null-safe property reader for hydrated module properties.
 @immutable
 class CmsProps extends Equatable {
   /// Creates a [CmsProps] wrapper around [raw].
-  const CmsProps(
-    this.raw, {
-    this.tokenLookup,
-  });
+  const new(this.raw, {this.tokenLookup});
 
   /// Empty [CmsProps] instance.
   static const CmsProps empty = CmsProps(<String, dynamic>{});
@@ -82,11 +78,7 @@ class CmsProps extends Equatable {
   /// 1. Semantic tokens (`'$surfacePrimary'`),
   /// 2. Adaptive brightness maps (`{'light': '#FFFFFF', 'dark': '#121212'}`),
   /// 3. Direct HEX strings (`'#FF5733'` or `'#80FF5733'`).
-  Color? getColor(
-    BuildContext context,
-    String key, {
-    Color? defaultValue,
-  }) {
+  Color? getColor(BuildContext context, String key, {Color? defaultValue}) {
     final val = raw[key];
     if (val == null) return defaultValue;
     return _resolveColorValue(context, val) ?? defaultValue;
@@ -291,7 +283,7 @@ class CmsProps extends Equatable {
 /// Execution context delivered to `SduiModule.build`.
 abstract class CmsModuleContext {
   /// Creates a [CmsModuleContext].
-  const CmsModuleContext();
+  const new();
 
   /// Unique instance identifier of the module.
   String get moduleId;
@@ -340,22 +332,15 @@ abstract class CmsModuleContext {
       props.getBool(key, defaultValue: defaultValue);
 
   /// Convenience delegator to [CmsProps.getColor].
-  Color? getColor(
-    BuildContext context,
-    String key, {
-    Color? defaultValue,
-  }) => props.getColor(context, key, defaultValue: defaultValue);
+  Color? getColor(BuildContext context, String key, {Color? defaultValue}) =>
+      props.getColor(context, key, defaultValue: defaultValue);
 
   /// Convenience delegator to [CmsProps.getEdgeInsets].
   EdgeInsets? getEdgeInsets(
     String key, {
     EdgeInsets? defaultValue,
     BuildContext? context,
-  }) => props.getEdgeInsets(
-    key,
-    defaultValue: defaultValue,
-    context: context,
-  );
+  }) => props.getEdgeInsets(key, defaultValue: defaultValue, context: context);
 
   /// Convenience delegator to [CmsProps.getList].
   List<T> getList<T>(String key, {List<T> defaultValue = const []}) =>

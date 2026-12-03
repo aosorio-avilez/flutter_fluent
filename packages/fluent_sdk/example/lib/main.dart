@@ -1,7 +1,7 @@
 import 'package:fluent_sdk/fluent_sdk.dart';
 import 'package:fluient_sdk_example/feature/home/home_api.dart';
 import 'package:fluient_sdk_example/feature/home/home_module.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() async {
   await Fluent.build([HomeModule()]);

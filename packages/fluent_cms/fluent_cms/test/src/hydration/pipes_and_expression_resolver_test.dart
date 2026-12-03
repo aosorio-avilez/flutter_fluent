@@ -91,14 +91,8 @@ void main() {
       expect(registry.registeredPipes.length, greaterThanOrEqualTo(7));
       expect(registry.getPipe('currency'), isNotNull);
 
-      expect(
-        registry.applyPipeSegment('currency:"MXN"', 500),
-        r'MXN $500.00',
-      );
-      expect(
-        registry.applyPipeSegment("default:'N/A'", ''),
-        'N/A',
-      );
+      expect(registry.applyPipeSegment('currency:"MXN"', 500), r'MXN $500.00');
+      expect(registry.applyPipeSegment("default:'N/A'", ''), 'N/A');
       expect(registry.applyPipeSegment('   ', 'val'), 'val');
       expect(registry.applyPipeSegment('unknown_pipe', 'val'), 'val');
       verify(() => logger.logWarning(any<String>())).called(1);
@@ -183,10 +177,10 @@ void main() {
           isTrue,
         );
         expect(engine.resolveValue('{{index}}', scope), 2);
-        expect(
-          engine.resolveValue('{{item}}', scope),
-          const <String, dynamic>{'sku': 'SKU-99', 'name': 'Mouse'},
-        );
+        expect(engine.resolveValue('{{item}}', scope), const <String, dynamic>{
+          'sku': 'SKU-99',
+          'name': 'Mouse',
+        });
 
         // Nested maps and lists hydration
         final rawProps = <String, dynamic>{
@@ -215,10 +209,7 @@ void main() {
           rawProps,
           visibleWhen: '{{state.filterActive}} == true',
         );
-        expect(
-          stateKeys,
-          containsAll(<String>['searchQuery', 'filterActive']),
-        );
+        expect(stateKeys, containsAll(<String>['searchQuery', 'filterActive']));
       },
     );
   });

@@ -4,10 +4,10 @@ import 'package:mocktail/mocktail.dart';
 import 'package:test/test.dart';
 
 class MockRequestInterceptorHandler extends Mock
-    implements RequestInterceptorHandler {}
+    implements RequestInterceptorHandler;
 
 class MockResponseInterceptorHandler extends Mock
-    implements ResponseInterceptorHandler {}
+    implements ResponseInterceptorHandler;
 
 void main() {
   late NetworkingCacheInterceptor interceptor;
@@ -136,9 +136,8 @@ void main() {
 
     interceptor.onRequest(options, requestHandler);
 
-    final captured = verify(
-      () => requestHandler.resolve(captureAny()),
-    ).captured;
+    final captured = verify(() => requestHandler.resolve(captureAny()))
+        .captured;
     final cachedResponse = captured.first as Response<dynamic>;
     final cachedMap = cachedResponse.data as Map<dynamic, dynamic>;
 

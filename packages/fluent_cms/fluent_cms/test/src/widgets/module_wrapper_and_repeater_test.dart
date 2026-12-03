@@ -1,12 +1,12 @@
 import 'package:fluent_cms/fluent_cms.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../mocks/cms_mocks.dart';
 
 class _InteractiveBannerModule extends SduiModule {
-  const _InteractiveBannerModule();
+  const new();
 
   @override
   String get type => 'interactive_banner';
@@ -53,7 +53,7 @@ class _InteractiveBannerModule extends SduiModule {
 }
 
 class _ThrowingModule extends SduiModule {
-  const _ThrowingModule();
+  const new();
 
   @override
   String get type => 'throwing_mod';
@@ -283,9 +283,7 @@ void main() {
             'itemTemplate': <String, dynamic>{
               'id': 'prod_{{item.sku}}',
               'type': 'interactive_banner',
-              'props': <String, dynamic>{
-                'title': '{{item.name}} #{{index}}',
-              },
+              'props': <String, dynamic>{'title': '{{item.name}} #{{index}}'},
             },
           },
         });
@@ -327,18 +325,9 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(pageRequested, 2);
-        expect(
-          find.textContaining('Teclado #0'),
-          findsOneWidget,
-        );
-        expect(
-          find.textContaining('Mouse #1'),
-          findsOneWidget,
-        );
-        expect(
-          find.textContaining('Monitor #2'),
-          findsOneWidget,
-        );
+        expect(find.textContaining('Teclado #0'), findsOneWidget);
+        expect(find.textContaining('Mouse #1'), findsOneWidget);
+        expect(find.textContaining('Monitor #2'), findsOneWidget);
 
         // Also test box mode (asSliver: false) in list layout
         final boxRepeaterNode = ModuleNode.fromJson(const <String, dynamic>{
@@ -350,9 +339,7 @@ void main() {
             'itemTemplate': <String, dynamic>{
               'id': 'row_{{item.sku}}',
               'type': 'interactive_banner',
-              'props': <String, dynamic>{
-                'title': 'Row {{item.name}}',
-              },
+              'props': <String, dynamic>{'title': 'Row {{item.name}}'},
             },
           },
         });

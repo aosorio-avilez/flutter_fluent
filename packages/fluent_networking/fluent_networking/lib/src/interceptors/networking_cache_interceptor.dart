@@ -110,11 +110,7 @@ class NetworkingCacheInterceptor extends Interceptor {
 }
 
 class _CacheEntry {
-  _CacheEntry({
-    required this.data,
-    required this.statusCode,
-    required this.expiry,
-  });
+  new({required this.data, required this.statusCode, required this.expiry});
 
   final dynamic data;
   final int statusCode;

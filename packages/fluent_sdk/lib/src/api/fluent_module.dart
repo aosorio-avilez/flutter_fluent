@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:fluent_sdk/fluent_sdk.dart';
 
 abstract class FluentModule {
-  const FluentModule();
+  const new();
 
   /// Builds the module.
   ///

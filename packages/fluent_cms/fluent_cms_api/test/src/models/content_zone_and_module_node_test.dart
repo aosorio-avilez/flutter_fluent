@@ -44,10 +44,11 @@ void main() {
         ),
         isTrue,
       );
-      expect(
-        node.resolvePropsForBreakpoint(CmsBreakpoint.desktop),
-        {'title': 'Base', 'maxLines': 4, 'wide': true},
-      );
+      expect(node.resolvePropsForBreakpoint(CmsBreakpoint.desktop), {
+        'title': 'Base',
+        'maxLines': 4,
+        'wide': true,
+      });
 
       expect(node.isSupportedOnPlatform('android'), isTrue);
       expect(node.isSupportedOnPlatform('macos'), isTrue);

@@ -5,9 +5,7 @@ import 'package:flutter/foundation.dart';
 /// widget rebuilds, form validation, and state preservation across refreshes.
 class PageScopedReactiveStore implements CmsPageStore {
   /// Creates a [PageScopedReactiveStore] with optional [initialValues].
-  PageScopedReactiveStore({
-    Map<String, dynamic>? initialValues,
-  }) {
+  new({Map<String, dynamic>? initialValues}) {
     if (initialValues != null) {
       for (final entry in initialValues.entries) {
         _valueNotifiers[entry.key] = ValueNotifier<Object?>(entry.value);

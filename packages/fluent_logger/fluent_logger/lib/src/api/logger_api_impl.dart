@@ -2,7 +2,7 @@ import 'package:fluent_logger_api/fluent_logger_api.dart';
 import 'package:loggy/loggy.dart';
 
 class LoggerApiImpl extends LoggerApi {
-  LoggerApiImpl(this._loggy);
+  new(this._loggy);
 
   final Loggy _loggy;
 

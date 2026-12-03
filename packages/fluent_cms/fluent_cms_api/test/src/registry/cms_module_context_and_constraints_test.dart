@@ -1,16 +1,13 @@
 import 'package:fluent_cms_api/fluent_cms_api.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
-class _MockCmsPageStore extends Mock implements CmsPageStore {}
+class _MockCmsPageStore extends Mock implements CmsPageStore;
 
 class _TestModuleContext extends CmsModuleContext {
-  _TestModuleContext({
-    required this.props,
-    required this.pageStore,
-  });
+  new({required this.props, required this.pageStore});
 
   @override
   String get moduleId => 'mod_1';
@@ -45,7 +42,7 @@ class _TestModuleContext extends CmsModuleContext {
 }
 
 class _DummySduiModule extends SduiModule {
-  const _DummySduiModule();
+  const new();
 
   @override
   String get type => 'dummy_module';
@@ -314,4 +311,4 @@ void main() {
   });
 }
 
-class _FakeBuildContext extends Fake implements BuildContext {}
+class _FakeBuildContext extends Fake implements BuildContext;

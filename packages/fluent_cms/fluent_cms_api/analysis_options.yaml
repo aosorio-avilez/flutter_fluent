@@ -3,6 +3,8 @@ include: package:very_good_analysis/analysis_options.yaml
 analyzer:
   errors:
     invalid_annotation_target: ignore
+  exclude:
+    - build/**
 
 linter:
   rules:
@@ -10,4 +12,3 @@ linter:
     prefer_single_quotes: true
     sort_pub_dependencies: false
     public_member_api_docs: false
-    one_member_abstracts: false

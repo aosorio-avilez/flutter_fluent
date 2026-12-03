@@ -56,7 +56,7 @@ void main() {
 }
 
 class FakeAssetBundle extends AssetBundle {
-  FakeAssetBundle(this.data);
+  new(this.data);
   final Map<String, String> data;
 
   @override

@@ -7,10 +7,7 @@ import 'package:flutter/widgets.dart';
 /// [CmsModuleRegistry].
 class ModuleResolutionResult {
   /// Creates a [ModuleResolutionResult].
-  const ModuleResolutionResult({
-    this.module,
-    this.failureReason,
-  });
+  const new({this.module, this.failureReason});
 
   /// Resolved [SduiModule], or `null` when unknown or invalid.
   final SduiModule? module;
@@ -26,10 +23,10 @@ class ModuleResolutionResult {
 /// validation and optional `LoggerApi` reporting.
 class CmsModuleRegistry {
   /// Creates a [CmsModuleRegistry].
-  CmsModuleRegistry({
-    LoggerApi? logger,
+  new({
+    this._logger,
     Iterable<SduiModule> initialModules = const <SduiModule>[],
-  }) : _logger = logger {
+  }) {
     for (final module in initialModules) {
       _modules[module.type] = module;
     }
@@ -67,9 +64,7 @@ class CmsModuleRegistry {
     final module = _modules[node.type];
     if (module == null) {
       final reason = 'Unregistered module type "${node.type}".';
-      _logger?.logWarning(
-        '[fluent_cms] Module "${node.id}" skipped: $reason',
-      );
+      _logger?.logWarning('[fluent_cms] Module "${node.id}" skipped: $reason');
       return ModuleResolutionResult(failureReason: reason);
     }
 
@@ -84,10 +79,7 @@ class CmsModuleRegistry {
           '(width=$availableWidth, pinned=$isPinned, '
           'stickyBottom=$isStickyBottom).';
       _logger?.logWarning('[fluent_cms] $reason');
-      return ModuleResolutionResult(
-        module: module,
-        failureReason: reason,
-      );
+      return ModuleResolutionResult(module: module, failureReason: reason);
     }
 
     return ModuleResolutionResult(module: module);

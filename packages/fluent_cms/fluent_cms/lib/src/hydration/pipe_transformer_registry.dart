@@ -7,12 +7,12 @@ import 'package:flutter/widgets.dart';
 /// lookup).
 class PipeTransformerRegistry {
   /// Creates a [PipeTransformerRegistry] pre-populated with built-in pipes.
-  PipeTransformerRegistry({
-    LoggerApi? logger,
+  new({
+    this._logger,
     CmsTranslationResolver? translationResolver,
     Map<String, String> translationDictionary = const <String, String>{},
     Iterable<PipeTransformer> initialPipes = const <PipeTransformer>[],
-  }) : _logger = logger {
+  }) {
     register(const CurrencyPipe());
     register(const NumberPipe());
     register(const DatePipe());
@@ -77,11 +77,7 @@ class PipeTransformerRegistry {
       return value;
     }
 
-    return pipe.transform(
-      value,
-      argument: argument,
-      context: context,
-    );
+    return pipe.transform(value, argument: argument, context: context);
   }
 
   String _stripQuotes(String input) {

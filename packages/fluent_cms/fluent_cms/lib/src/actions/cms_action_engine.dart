@@ -6,24 +6,22 @@ import 'package:fluent_logger_api/fluent_logger_api.dart';
 import 'package:flutter/foundation.dart';
 
 /// Callback executed when `actionType: 'scroll_to'` is triggered.
-typedef CmsScrollToModuleCallback =
-    Future<bool> Function(
-      String targetModuleId,
-      Map<String, dynamic>? payload,
-    );
+typedef CmsScrollToModuleCallback = Future<bool> Function(
+  String targetModuleId,
+  Map<String, dynamic>? payload,
+);
 
 /// Callback executed when `actionType: 'modal_zone'` is triggered.
-typedef CmsModalZoneCallback =
-    Future<bool> Function(
-      String targetZoneId,
-      Map<String, dynamic>? payload,
-    );
+typedef CmsModalZoneCallback = Future<bool> Function(
+  String targetZoneId,
+  Map<String, dynamic>? payload,
+);
 
 /// Executes declarative [ActionNode] intents with concurrency control,
 /// optimistic state mutation/rollback, and strict lifecycle timer cleanup.
 class CmsActionEngine {
   /// Creates a [CmsActionEngine].
-  CmsActionEngine({
+  new({
     required this.pageId,
     required this.pageStore,
     this.config = const CmsConfig(),
@@ -141,7 +139,7 @@ class CmsActionEngine {
       if (_busyActionKeys.contains(actionKey)) {
         return false;
       }
-      return _runGuarded(
+      return await _runGuarded(
         actionKey: actionKey,
         moduleId: moduleId,
         trigger: trigger,
@@ -169,9 +167,7 @@ class CmsActionEngine {
           if (!completer.isCompleted) completer.complete(false);
           return;
         }
-        final refreshedScope = scope.copyWith(
-          stateValues: pageStore.toMap(),
-        );
+        final refreshedScope = scope.copyWith(stateValues: pageStore.toMap());
         final result = await _runGuarded(
           actionKey: actionKey,
           moduleId: moduleId,
@@ -185,7 +181,7 @@ class CmsActionEngine {
         }
       });
 
-      return completer.future;
+      return await completer.future;
     }
 
     if (policy == 'throttle') {
@@ -201,7 +197,7 @@ class CmsActionEngine {
         _throttledKeys.remove(actionKey);
       });
 
-      return _runGuarded(
+      return await _runGuarded(
         actionKey: actionKey,
         moduleId: moduleId,
         trigger: trigger,
@@ -212,7 +208,7 @@ class CmsActionEngine {
     }
 
     // Default / 'allowParallel'
-    return _runGuarded(
+    return await _runGuarded(
       actionKey: actionKey,
       moduleId: moduleId,
       trigger: trigger,
@@ -371,7 +367,7 @@ class CmsActionEngine {
           );
           return false;
         }
-        return navHandler(target, payload);
+        return await navHandler(target, payload);
 
       case 'external_url':
         if (target == null || !config.isUriAllowed(target)) {
@@ -386,19 +382,19 @@ class CmsActionEngine {
         if (urlHandler == null) {
           return true;
         }
-        return urlHandler(uri, payload);
+        return await urlHandler(uri, payload);
 
       case 'scroll_to':
         if (target == null || target.isEmpty) return false;
         final scrollHandler = onScrollToModule;
         if (scrollHandler == null) return false;
-        return scrollHandler(target, payload);
+        return await scrollHandler(target, payload);
 
       case 'modal_zone':
         if (target == null || target.isEmpty) return false;
         final modalHandler = onShowModalZone;
         if (modalHandler == null) return false;
-        return modalHandler(target, payload);
+        return await modalHandler(target, payload);
 
       case 'custom_command':
         if (target == null || target.isEmpty) return false;
@@ -409,12 +405,10 @@ class CmsActionEngine {
           );
           return false;
         }
-        return command(target, payload);
+        return await command(target, payload);
 
       default:
-        logger?.logWarning(
-          '[fluent_cms] Unknown actionType "$actionType".',
-        );
+        logger?.logWarning('[fluent_cms] Unknown actionType "$actionType".');
         return false;
     }
   }

@@ -1,5 +1,5 @@
 import 'package:fluent_environment/fluent_environment.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'app_environment.dart';
 
@@ -22,9 +22,8 @@ void main() async {
         label: 'Clear Cache',
         icon: Icons.delete_sweep,
         onTap: (context) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(const SnackBar(content: Text('Cache cleared!')));
+          ScaffoldMessenger.of(context)
+              .showSnackBar(const SnackBar(content: Text('Cache cleared!')));
         },
       ),
     )
@@ -33,9 +32,8 @@ void main() async {
         label: 'Reset Onboarding',
         icon: Icons.restart_alt,
         onTap: (context) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(const SnackBar(content: Text('Onboarding reset!')));
+          ScaffoldMessenger.of(context)
+              .showSnackBar(const SnackBar(content: Text('Onboarding reset!')));
         },
       ),
     );

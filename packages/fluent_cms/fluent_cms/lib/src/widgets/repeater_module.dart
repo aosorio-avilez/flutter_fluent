@@ -10,13 +10,13 @@ import 'package:fluent_cms/src/widgets/cms_page_controller.dart';
 import 'package:fluent_cms/src/widgets/module_wrapper_widget.dart';
 import 'package:fluent_cms_api/fluent_cms_api.dart';
 import 'package:fluent_logger_api/fluent_logger_api.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Structural [SduiModule] registered under `'cms_repeater'` for rendering
 /// lazy lists and grids from an `itemTemplate` and `itemsDataPath`.
 class RepeaterModule extends SduiModule {
   /// Creates a [RepeaterModule].
-  const RepeaterModule();
+  const new();
 
   /// Canonical module type key for the repeater.
   static const String moduleType = 'cms_repeater';
@@ -41,7 +41,7 @@ class RepeaterModule extends SduiModule {
 /// (`ListView.builder` / `GridView.builder`) with incremental pagination.
 class CmsRepeaterWidget extends StatefulWidget {
   /// Creates a [CmsRepeaterWidget].
-  const CmsRepeaterWidget({
+  const new({
     required this.node,
     required this.zoneId,
     required this.breakpoint,

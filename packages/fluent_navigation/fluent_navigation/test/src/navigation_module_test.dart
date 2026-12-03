@@ -1,7 +1,7 @@
 import 'package:fluent_navigation/fluent_navigation.dart';
 import 'package:fluent_navigation/src/api/internal_navigation_api.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   setUp(() => addTearDown(Fluent.reset));
@@ -25,16 +25,12 @@ void main() {
       GoRoute(
         name: 'home',
         path: '/',
-        builder: (context, state) => const Scaffold(
-          key: Key('home'),
-        ),
+        builder: (context, state) => const Scaffold(key: Key('home')),
       ),
       GoRoute(
         name: 'test',
         path: '/test',
-        builder: (context, state) => const Scaffold(
-          key: Key('test'),
-        ),
+        builder: (context, state) => const Scaffold(key: Key('test')),
       ),
     ]);
 
@@ -42,9 +38,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp.router(
-        theme: ThemeData(
-          splashFactory: NoSplash.splashFactory,
-        ),
+        theme: ThemeData(splashFactory: NoSplash.splashFactory),
         routerConfig: router,
       ),
     );
@@ -62,17 +56,13 @@ void main() {
       GoRoute(
         name: 'home',
         path: '/',
-        builder: (context, state) => const Scaffold(
-          key: Key('home'),
-        ),
+        builder: (context, state) => const Scaffold(key: Key('home')),
       ),
       GoRoute(
         name: 'test',
         path: '/test',
         builder: (context, state) {
-          return const Scaffold(
-            key: Key('test'),
-          );
+          return const Scaffold(key: Key('test'));
         },
       ),
     ]);
@@ -81,9 +71,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp.router(
-        theme: ThemeData(
-          splashFactory: NoSplash.splashFactory,
-        ),
+        theme: ThemeData(splashFactory: NoSplash.splashFactory),
         routerConfig: router,
       ),
     );
@@ -110,17 +98,13 @@ void main() {
       GoRoute(
         name: 'home',
         path: '/',
-        builder: (context, state) => const Scaffold(
-          key: Key('home'),
-        ),
+        builder: (context, state) => const Scaffold(key: Key('home')),
       ),
       GoRoute(
         name: 'test',
         path: '/test',
         builder: (context, state) {
-          return const Scaffold(
-            key: Key('test'),
-          );
+          return const Scaffold(key: Key('test'));
         },
       ),
     ]);
@@ -129,9 +113,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp.router(
-        theme: ThemeData(
-          splashFactory: NoSplash.splashFactory,
-        ),
+        theme: ThemeData(splashFactory: NoSplash.splashFactory),
         routerConfig: router,
       ),
     );
@@ -158,17 +140,13 @@ void main() {
       GoRoute(
         name: 'home',
         path: '/',
-        builder: (context, state) => const Scaffold(
-          key: Key('home'),
-        ),
+        builder: (context, state) => const Scaffold(key: Key('home')),
       ),
       GoRoute(
         name: 'test',
         path: '/test',
         builder: (context, state) {
-          return const Scaffold(
-            key: Key('test'),
-          );
+          return const Scaffold(key: Key('test'));
         },
       ),
     ]);
@@ -177,9 +155,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp.router(
-        theme: ThemeData(
-          splashFactory: NoSplash.splashFactory,
-        ),
+        theme: ThemeData(splashFactory: NoSplash.splashFactory),
         routerConfig: router,
       ),
     );

@@ -4,10 +4,10 @@ import 'package:fluent_networking_api/fluent_networking_api.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:test/test.dart';
 
-class MockDio extends Mock implements Dio {}
+class MockDio extends Mock implements Dio;
 
 class MockErrorInterceptorHandler extends Mock
-    implements ErrorInterceptorHandler {}
+    implements ErrorInterceptorHandler;
 
 void main() {
   late MockDio mockDio;
@@ -16,9 +16,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(RequestOptions());
-    registerFallbackValue(
-      DioException(requestOptions: RequestOptions()),
-    );
+    registerFallbackValue(DioException(requestOptions: RequestOptions()));
   });
 
   setUp(() {
@@ -40,9 +38,8 @@ void main() {
 
       final response = Response(requestOptions: options, data: 'success');
 
-      when(
-        () => mockDio.fetch<dynamic>(any()),
-      ).thenAnswer((_) async => response);
+      when(() => mockDio.fetch<dynamic>(any()))
+          .thenAnswer((_) async => response);
 
       await interceptor.onError(error, mockHandler);
 
@@ -77,17 +74,13 @@ void main() {
       final error = DioException(
         requestOptions: options,
         type: DioExceptionType.badResponse,
-        response: Response(
-          requestOptions: options,
-          statusCode: 500,
-        ),
+        response: Response(requestOptions: options, statusCode: 500),
       );
 
       final response = Response(requestOptions: options, data: 'success');
 
-      when(
-        () => mockDio.fetch<dynamic>(any()),
-      ).thenAnswer((_) async => response);
+      when(() => mockDio.fetch<dynamic>(any()))
+          .thenAnswer((_) async => response);
 
       await interceptor.onError(error, mockHandler);
 
@@ -103,10 +96,7 @@ void main() {
       final error = DioException(
         requestOptions: options,
         type: DioExceptionType.badResponse,
-        response: Response(
-          requestOptions: options,
-          statusCode: 404,
-        ),
+        response: Response(requestOptions: options, statusCode: 404),
       );
 
       when(() => mockHandler.next(any())).thenAnswer((_) async {});
@@ -136,9 +126,8 @@ void main() {
 
         final response = Response(requestOptions: options, data: 'success');
 
-        when(
-          () => mockDio.fetch<dynamic>(any()),
-        ).thenAnswer((_) async => response);
+        when(() => mockDio.fetch<dynamic>(any()))
+            .thenAnswer((_) async => response);
 
         await interceptor.onError(error, mockHandler);
 

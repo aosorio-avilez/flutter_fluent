@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:fluent_environment_api/fluent_environment_api.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A widget that displays the details of the current environment.
 ///
@@ -10,7 +10,7 @@ import 'package:flutter/services.dart';
 /// defined in [Environment.values].
 class EnvironmentInspector extends StatelessWidget {
   /// Creates an [EnvironmentInspector].
-  const EnvironmentInspector({
+  const new({
     required this.environmentApi,
     this.configValuesLabel = 'Configuration Values',
     this.noValuesLabel = 'No configuration values defined.',
@@ -236,9 +236,7 @@ class EnvironmentInspector extends StatelessWidget {
                   if (valueEntries.isEmpty)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 24),
-                      child: Center(
-                        child: Text(noValuesLabel),
-                      ),
+                      child: Center(child: Text(noValuesLabel)),
                     )
                   else
                     ListView.separated(

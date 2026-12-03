@@ -1,7 +1,7 @@
 import 'package:fluent_cms/fluent_cms.dart';
 import 'package:fluent_cms_example/main.dart';
 import 'package:fluent_environment/fluent_environment.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

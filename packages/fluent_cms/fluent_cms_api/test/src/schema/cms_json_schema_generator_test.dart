@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _BannerTestModule extends SduiModule {
-  const _BannerTestModule();
+  const new();
 
   @override
   String get type => 'loyalty_banner';

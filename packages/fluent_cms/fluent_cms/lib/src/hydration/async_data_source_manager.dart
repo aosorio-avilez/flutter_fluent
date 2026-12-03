@@ -9,12 +9,11 @@ import 'package:flutter/foundation.dart';
 
 /// Optional custom callback to fetch an [AsyncSource] when [NetworkingApi] is
 /// not used or overridden.
-typedef CmsAsyncDataFetcher =
-    Future<Map<String, dynamic>> Function(
-      AsyncSource source, {
-      bool forceRefresh,
-      Map<String, dynamic>? queryParameters,
-    });
+typedef CmsAsyncDataFetcher = Future<Map<String, dynamic>> Function(
+  AsyncSource source, {
+  bool forceRefresh,
+  Map<String, dynamic>? queryParameters,
+});
 
 /// Lifecycle state of an [AsyncSource].
 enum AsyncSourceStatus {
@@ -35,7 +34,7 @@ enum AsyncSourceStatus {
 @immutable
 class AsyncSourceSnapshot {
   /// Creates an [AsyncSourceSnapshot].
-  const AsyncSourceSnapshot({
+  const new({
     this.status = AsyncSourceStatus.idle,
     this.data,
     this.errorMessage,
@@ -66,7 +65,7 @@ class AsyncSourceSnapshot {
 /// optional [CmsAsyncDataFetcher].
 class NetworkingAsyncDataSource implements AsyncDataSource {
   /// Creates a [NetworkingAsyncDataSource].
-  const NetworkingAsyncDataSource({
+  const new({
     this.config = const CmsConfig(),
     this.networkingApi,
     this.customFetcher,
@@ -222,11 +221,11 @@ class NetworkingAsyncDataSource implements AsyncDataSource {
 /// deduplication, fallback injection, and reactive status notifications.
 class AsyncDataSourceManager {
   /// Creates an [AsyncDataSourceManager].
-  AsyncDataSourceManager({
+  new({
     required this.dataSource,
     Map<String, AsyncSource>? sources,
-    LoggerApi? logger,
-  }) : _logger = logger {
+    this._logger,
+  }) {
     if (sources != null) {
       registerSources(sources);
     }
@@ -323,7 +322,7 @@ class AsyncDataSourceManager {
 
       final activeFuture = _inFlight[normalizedId];
       if (activeFuture != null) {
-        return activeFuture;
+        return await activeFuture;
       }
     }
 

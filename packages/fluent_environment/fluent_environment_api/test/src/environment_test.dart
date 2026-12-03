@@ -1,12 +1,12 @@
 import 'package:fluent_environment_api/fluent_environment_api.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _TestEnvironment extends Environment {
-  const _TestEnvironment({
+  const new({
     required this.name,
     required this.type,
-    this.color = Colors.blue,
+    this.color = const Color(0xFF2196F3),
   });
 
   @override
@@ -29,7 +29,7 @@ void main() {
       const env2 = _TestEnvironment(
         name: 'Dev',
         type: EnvironmentType.dev,
-        color: Colors.red,
+        color: Color(0xFFF44336),
       );
       const env3 = _TestEnvironment(name: 'Stg', type: EnvironmentType.stg);
 

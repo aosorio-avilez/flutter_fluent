@@ -1,12 +1,12 @@
 import 'package:fluent_environment/fluent_environment.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockEnvironment extends Mock implements Environment {}
+class MockEnvironment extends Mock implements Environment;
 
-class MockEnvironmentApi extends Mock implements EnvironmentApi {}
+class MockEnvironmentApi extends Mock implements EnvironmentApi;
 
 void main() {
   late MockEnvironment mockEnv;
@@ -44,9 +44,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(splashFactory: NoSplash.splashFactory),
-        home: Scaffold(
-          body: EnvironmentInspector(environmentApi: mockApi),
-        ),
+        home: Scaffold(body: EnvironmentInspector(environmentApi: mockApi)),
       ),
     );
 
@@ -91,9 +89,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(splashFactory: NoSplash.splashFactory),
-        home: Scaffold(
-          body: EnvironmentInspector(environmentApi: mockApi),
-        ),
+        home: Scaffold(body: EnvironmentInspector(environmentApi: mockApi)),
       ),
     );
 
@@ -117,9 +113,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(splashFactory: NoSplash.splashFactory),
-        home: Scaffold(
-          body: EnvironmentInspector(environmentApi: mockApi),
-        ),
+        home: Scaffold(body: EnvironmentInspector(environmentApi: mockApi)),
       ),
     );
 
@@ -138,9 +132,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(splashFactory: NoSplash.splashFactory),
-        home: Scaffold(
-          body: EnvironmentInspector(environmentApi: mockApi),
-        ),
+        home: Scaffold(body: EnvironmentInspector(environmentApi: mockApi)),
       ),
     );
 
@@ -160,18 +152,14 @@ void main() {
     tester,
   ) async {
     // Arrange
-    when(() => mockEnv.values).thenReturn({
-      'public_key': 'public_123',
-      'secret_key': 'secret_456',
-    });
+    when(() => mockEnv.values)
+        .thenReturn({'public_key': 'public_123', 'secret_key': 'secret_456'});
     when(() => mockEnv.sensitiveKeys).thenReturn({'secret_key'});
 
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(splashFactory: NoSplash.splashFactory),
-        home: Scaffold(
-          body: EnvironmentInspector(environmentApi: mockApi),
-        ),
+        home: Scaffold(body: EnvironmentInspector(environmentApi: mockApi)),
       ),
     );
 
@@ -205,25 +193,17 @@ void main() {
 
   testWidgets('should display and toggle feature flags', (tester) async {
     // Arrange
-    when(() => mockEnv.features).thenReturn({
-      'feature1': true,
-      'feature2': false,
-    });
+    when(() => mockEnv.features)
+        .thenReturn({'feature1': true, 'feature2': false});
     when(() => mockApi.isFeatureEnabled('feature1')).thenReturn(true);
     when(() => mockApi.isFeatureEnabled('feature2')).thenReturn(false);
-    when(
-      () => mockApi.setFeatureFlag(
-        any(),
-        value: any(named: 'value'),
-      ),
-    ).thenReturn(null);
+    when(() => mockApi.setFeatureFlag(any(), value: any(named: 'value')))
+        .thenReturn(null);
 
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(splashFactory: NoSplash.splashFactory),
-        home: Scaffold(
-          body: EnvironmentInspector(environmentApi: mockApi),
-        ),
+        home: Scaffold(body: EnvironmentInspector(environmentApi: mockApi)),
       ),
     );
 
@@ -274,9 +254,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: ThemeData(splashFactory: NoSplash.splashFactory),
-          home: Scaffold(
-            body: EnvironmentInspector(environmentApi: mockApi),
-          ),
+          home: Scaffold(body: EnvironmentInspector(environmentApi: mockApi)),
         ),
       );
 
@@ -305,9 +283,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(splashFactory: NoSplash.splashFactory),
-        home: Scaffold(
-          body: EnvironmentInspector(environmentApi: mockApi),
-        ),
+        home: Scaffold(body: EnvironmentInspector(environmentApi: mockApi)),
       ),
     );
 

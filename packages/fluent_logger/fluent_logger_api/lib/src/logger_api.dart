@@ -1,7 +1,7 @@
 /// Interface defined to use the fluent logger functionalities
 abstract class LoggerApi {
   /// Creates a [LoggerApi].
-  const LoggerApi();
+  const new();
 
   /// Print a debug level message
   void logDebug(dynamic message);

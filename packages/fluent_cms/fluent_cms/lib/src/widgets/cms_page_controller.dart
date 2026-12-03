@@ -6,13 +6,11 @@ import 'package:flutter/widgets.dart';
 /// `onImpression` deduplication, and page refresh.
 class CmsPageController {
   /// Creates a [CmsPageController].
-  CmsPageController({
-    ScrollController? scrollController,
-    PageScopedReactiveStore? pageStore,
-  }) : _ownsScrollController = scrollController == null,
-       _ownsPageStore = pageStore == null,
-       scrollController = scrollController ?? ScrollController(),
-       pageStore = pageStore ?? PageScopedReactiveStore();
+  new({ScrollController? scrollController, PageScopedReactiveStore? pageStore})
+    : _ownsScrollController = scrollController == null,
+      _ownsPageStore = pageStore == null,
+      scrollController = scrollController ?? ScrollController(),
+      pageStore = pageStore ?? PageScopedReactiveStore();
 
   final bool _ownsScrollController;
   final bool _ownsPageStore;

@@ -2,28 +2,23 @@ import 'package:fluent_cms_api/fluent_cms_api.dart';
 import 'package:flutter/widgets.dart';
 
 /// Optional callback used by [TranslatePipe] to resolve a translation key.
-typedef CmsTranslationResolver =
-    String? Function(
-      String key, {
-      String? argument,
-      BuildContext? context,
-    });
+typedef CmsTranslationResolver = String? Function(
+  String key, {
+  String? argument,
+  BuildContext? context,
+});
 
 /// Formats a numeric value with a currency symbol/ISO prefix (`currency:MXN`,
 /// `currency:USD`, `currency:EUR`).
 class CurrencyPipe implements PipeTransformer {
   /// Creates a [CurrencyPipe].
-  const CurrencyPipe();
+  const new();
 
   @override
   String get name => 'currency';
 
   @override
-  Object? transform(
-    Object? value, {
-    String? argument,
-    BuildContext? context,
-  }) {
+  Object? transform(Object? value, {String? argument, BuildContext? context}) {
     final number = _parseDouble(value);
     if (number == null) return value ?? '';
 
@@ -47,17 +42,13 @@ class CurrencyPipe implements PipeTransformer {
 /// (`number` or `number:2`).
 class NumberPipe implements PipeTransformer {
   /// Creates a [NumberPipe].
-  const NumberPipe();
+  const new();
 
   @override
   String get name => 'number';
 
   @override
-  Object? transform(
-    Object? value, {
-    String? argument,
-    BuildContext? context,
-  }) {
+  Object? transform(Object? value, {String? argument, BuildContext? context}) {
     final number = _parseDouble(value);
     if (number == null) return value ?? '';
 
@@ -84,17 +75,13 @@ class NumberPipe implements PipeTransformer {
 /// (`date`, `date:yyyy-MM-dd`, `date:dd/MM/yyyy`, `date:yyyy-MM-dd HH:mm`).
 class DatePipe implements PipeTransformer {
   /// Creates a [DatePipe].
-  const DatePipe();
+  const new();
 
   @override
   String get name => 'date';
 
   @override
-  Object? transform(
-    Object? value, {
-    String? argument,
-    BuildContext? context,
-  }) {
+  Object? transform(Object? value, {String? argument, BuildContext? context}) {
     final date = _parseDateTime(value);
     if (date == null) return value ?? '';
 
@@ -128,17 +115,13 @@ class DatePipe implements PipeTransformer {
 /// Converts a value to an uppercase string (`uppercase`).
 class UppercasePipe implements PipeTransformer {
   /// Creates an [UppercasePipe].
-  const UppercasePipe();
+  const new();
 
   @override
   String get name => 'uppercase';
 
   @override
-  Object? transform(
-    Object? value, {
-    String? argument,
-    BuildContext? context,
-  }) {
+  Object? transform(Object? value, {String? argument, BuildContext? context}) {
     if (value == null) return '';
     return value.toString().toUpperCase();
   }
@@ -147,17 +130,13 @@ class UppercasePipe implements PipeTransformer {
 /// Converts a value to a lowercase string (`lowercase`).
 class LowercasePipe implements PipeTransformer {
   /// Creates a [LowercasePipe].
-  const LowercasePipe();
+  const new();
 
   @override
   String get name => 'lowercase';
 
   @override
-  Object? transform(
-    Object? value, {
-    String? argument,
-    BuildContext? context,
-  }) {
+  Object? transform(Object? value, {String? argument, BuildContext? context}) {
     if (value == null) return '';
     return value.toString().toLowerCase();
   }
@@ -167,17 +146,13 @@ class LowercasePipe implements PipeTransformer {
 /// [String] (`default:Fallback`).
 class DefaultPipe implements PipeTransformer {
   /// Creates a [DefaultPipe].
-  const DefaultPipe();
+  const new();
 
   @override
   String get name => 'default';
 
   @override
-  Object? transform(
-    Object? value, {
-    String? argument,
-    BuildContext? context,
-  }) {
+  Object? transform(Object? value, {String? argument, BuildContext? context}) {
     if (value == null) return argument ?? '';
     if (value is String && value.isEmpty) return argument ?? '';
     return value;
@@ -188,10 +163,7 @@ class DefaultPipe implements PipeTransformer {
 /// static [dictionary] (`translate` or `translate:Default Text`).
 class TranslatePipe implements PipeTransformer {
   /// Creates a [TranslatePipe].
-  const TranslatePipe({
-    this.translator,
-    this.dictionary = const <String, String>{},
-  });
+  const new({this.translator, this.dictionary = const <String, String>{}});
 
   /// Optional callback delegating to a localization service.
   final CmsTranslationResolver? translator;
@@ -203,11 +175,7 @@ class TranslatePipe implements PipeTransformer {
   String get name => 'translate';
 
   @override
-  Object? transform(
-    Object? value, {
-    String? argument,
-    BuildContext? context,
-  }) {
+  Object? transform(Object? value, {String? argument, BuildContext? context}) {
     if (value == null) return argument ?? '';
     final key = value.toString();
     if (key.isEmpty) return argument ?? '';

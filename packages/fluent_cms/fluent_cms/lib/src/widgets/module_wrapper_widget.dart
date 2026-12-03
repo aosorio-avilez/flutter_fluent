@@ -17,19 +17,17 @@ import 'package:flutter/widgets.dart';
 /// Concrete implementation of [CmsModuleContext] passed to `SduiModule.build`.
 class CmsModuleContextImpl extends CmsModuleContext {
   /// Creates a [CmsModuleContextImpl].
-  CmsModuleContextImpl({
+  new({
     required this.moduleId,
     required this.moduleType,
     required this.zoneId,
     required this.breakpoint,
     required this.props,
     required this.pageStore,
-    required CmsActionEngine actionEngine,
-    required Map<String, ActionNode>? actions,
-    required HydrationScope Function() scopeProvider,
-  }) : _actionEngine = actionEngine,
-       _actions = actions,
-       _scopeProvider = scopeProvider;
+    required this._actionEngine,
+    required this._actions,
+    required this._scopeProvider,
+  });
 
   @override
   final String moduleId;
@@ -86,7 +84,7 @@ class CmsModuleContextImpl extends CmsModuleContext {
 /// (`a11y`), `keepAlive`, and real viewport `onImpression` detection.
 class ModuleWrapperWidget extends StatefulWidget {
   /// Creates a [ModuleWrapperWidget].
-  const ModuleWrapperWidget({
+  const new({
     required this.node,
     required this.zoneId,
     required this.breakpoint,
@@ -478,17 +476,11 @@ class _ModuleWrapperWidgetState extends State<ModuleWrapperWidget>
     if (widget.node.keepAlive) {
       return KeyedSubtree(
         key: PageStorageKey<String>('cms_keep_alive_${widget.node.id}'),
-        child: KeyedSubtree(
-          key: moduleGlobalKey,
-          child: builtChild,
-        ),
+        child: KeyedSubtree(key: moduleGlobalKey, child: builtChild),
       );
     }
 
-    return KeyedSubtree(
-      key: moduleGlobalKey,
-      child: builtChild,
-    );
+    return KeyedSubtree(key: moduleGlobalKey, child: builtChild);
   }
 
   Widget _wrapWithSemantics(

@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 @immutable
 class AsyncSource extends Equatable {
   /// Creates an [AsyncSource].
-  const AsyncSource({
+  const new({
     required this.endpoint,
     this.method = 'GET',
     this.headers,
@@ -14,7 +14,7 @@ class AsyncSource extends Equatable {
   });
 
   /// Deserializes an [AsyncSource] from a JSON map.
-  factory AsyncSource.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     Map<String, String>? parsedHeaders;
     final rawHeaders = json['headers'];
     if (rawHeaders is Map) {
@@ -92,11 +92,5 @@ class AsyncSource extends Equatable {
   }
 
   @override
-  List<Object?> get props => [
-    endpoint,
-    method,
-    headers,
-    ttlSeconds,
-    fallback,
-  ];
+  List<Object?> get props => [endpoint, method, headers, ttlSeconds, fallback];
 }

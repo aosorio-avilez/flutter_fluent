@@ -34,10 +34,7 @@ void main() {
     });
 
     test('verify build executes modules sequentially (A -> B)', () async {
-      await Fluent.build([
-        ModuleA(),
-        ModuleB(),
-      ]);
+      await Fluent.build([ModuleA(), ModuleB()]);
 
       expect(Fluent.get<String>(), 'ModuleA Ready');
       expect(Fluent.get<int>(), 1);

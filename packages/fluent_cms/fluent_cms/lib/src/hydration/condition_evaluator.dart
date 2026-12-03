@@ -5,7 +5,7 @@ import 'package:fluent_cms_api/fluent_cms_api.dart';
 /// `index`, and `env.features.*`).
 class ConditionEvaluator {
   /// Creates a `const` [ConditionEvaluator].
-  const ConditionEvaluator();
+  const new();
 
   /// Resolves a dot-separated [path] (e.g. `'data.user.firstName'`,
   /// `'state.searchQuery'`, `'env.features.loyalty_v2'`) against [scope].

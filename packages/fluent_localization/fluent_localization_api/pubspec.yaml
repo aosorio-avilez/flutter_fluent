@@ -5,11 +5,12 @@ resolution: workspace
 repository: https://github.com/aosorio-avilez/flutter_fluent/tree/main/packages/fluent_localization/fluent_localization_api
 
 environment:
-  sdk: '^3.9.2'
+  sdk: '^3.14.0'
+  flutter: '>=3.50.0'
 
 dependencies:
   flutter:
     sdk: flutter
 
 dev_dependencies:
-  very_good_analysis: ^10.0.0
+  very_good_analysis: ^11.0.0
