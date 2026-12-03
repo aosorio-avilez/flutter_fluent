@@ -23,4 +23,12 @@ void main() {
 
     expect(registeredRoutes.length, 1);
   });
+
+  test('returns empty list when no routes are registered', () async {
+    await Fluent.reset();
+    await Fluent.build([const NavigationModule()]);
+
+    final internalApi = Fluent.get<InternalNavigationApi>();
+    expect(internalApi.getRegisteredRoutes(), isEmpty);
+  });
 }

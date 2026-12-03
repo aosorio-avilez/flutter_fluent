@@ -80,5 +80,22 @@ void main() {
 
       expect(() => Fluent.get<TestClass>(), throwsA(isA<StateError>()));
     });
+
+    test('verify get and mock support instanceName', () {
+      Fluent.mock<String>('primary');
+      Fluent.mock<String>('secondary', instanceName: 'alt');
+
+      expect(Fluent.get<String>(), 'primary');
+      expect(Fluent.get<String>(instanceName: 'alt'), 'secondary');
+    });
+
+    test('verify mock preserves previous allowReassignment state', () {
+      GetIt.instance.allowReassignment = true;
+      addTearDown(() => GetIt.instance.allowReassignment = false);
+
+      Fluent.mock<TestClass>(TestClass2());
+
+      expect(GetIt.instance.allowReassignment, isTrue);
+    });
   });
 }

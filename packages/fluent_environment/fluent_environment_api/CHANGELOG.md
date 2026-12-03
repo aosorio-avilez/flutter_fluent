@@ -1,3 +1,8 @@
+## 0.7.1
+
+* FIX: Use `Object.hash(name, type)` in `Environment.hashCode`.
+* TEST: Added unit tests for `Environment` and `EnvironmentExt`.
+
 ## 0.7.0
 
 * FEAT: Added custom actions contract (`EnvironmentAction` and `registerAction` / `registeredActions` declarations) to `EnvironmentApi`.

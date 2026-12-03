@@ -90,6 +90,11 @@ class EnvironmentApiImpl extends EnvironmentApi {
       },
     );
   }
+
+  /// Disposes internal resources such as [environmentNotifier].
+  void dispose() {
+    _environmentNotifier.dispose();
+  }
 }
 
 class _EnvironmentNotifier extends ValueNotifier<Environment> {

@@ -1,3 +1,8 @@
+## 0.5.1
+
+* FIX: Implement `Equatable` on `ResponseResult`, `Success`, `Failure`, and `HttpError`, and add `const` constructor to `HttpError`.
+* TEST: Added unit tests for `ResponseResult`, `HttpError`, `CacheConfig`, and `RetryConfig`.
+
 ## 0.5.0
 
 * FEAT: Added `download` method signature to `NetworkingApi` contract with optional `ProgressCallback` support.

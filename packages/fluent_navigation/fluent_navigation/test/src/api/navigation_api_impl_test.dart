@@ -186,6 +186,21 @@ void main() {
 
     expect(notifications, greaterThan(countBeforePop));
   });
+
+  testWidgets('verify queryParams normalizes non-String values safely', (
+    tester,
+  ) async {
+    await pumpAppRouter(tester);
+
+    final api = Fluent.get<NavigationApi>()
+      ..navigateTo(
+        'second',
+        queryParams: {'page': 2, 'active': true, 'ignored': null},
+      );
+    await tester.pumpAndSettle();
+
+    expect(api.currentLocation, equals('/second?page=2&active=true'));
+  });
 }
 
 Future<void> pumpAppRouter(WidgetTester tester) async {

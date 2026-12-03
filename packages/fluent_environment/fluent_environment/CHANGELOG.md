@@ -1,3 +1,12 @@
+## 0.10.2
+
+* FIX: Export `RegistryExtension` (`registerEnvironmentAction`) from the public `fluent_environment.dart` barrel file.
+* FIX: Use `AlignmentDirectional` in `EnvironmentBanner` for proper RTL alignment and avoid unnecessary `Stack`/`SizedBox` overlay when `enableInspector` is disabled.
+* FIX: Allow `EnvironmentBanner` to render with an explicit `environment` even when `EnvironmentModule` is not registered.
+* FIX: Add `allowInspectorInRelease` (default `false`) to prevent accidental inspector exposure in production release builds.
+* FIX: Dispose `_environmentNotifier` on `EnvironmentModule.onStop` and ensure the initial `environment` is always included in `availableEnvironments`.
+* PERF: Constrain `EnvironmentInspector` modal height and precompute feature/value lists to avoid $O(N^2)$ lookups.
+
 ## 0.10.1
 
 * FIX: Resolved global semantics overlay issue in `EnvironmentBanner` by restricting `Semantics` boundaries to the interactive corner of the banner instead of wrapping the entire application layout.

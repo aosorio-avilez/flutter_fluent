@@ -106,28 +106,48 @@ class LocalizationGenerator {
     entries.forEach((key, value) {
       final camelCaseKey = StringUtils.toCamelCase(key);
       final args = _extractArgs(value);
+      final escapedKey = _escapeDartString(key);
+      final docKey = _escapeDocComment(key);
+      final docValue = _escapeDocComment(value);
 
       buffer
-        ..writeln('  /// Translation for "$key"')
-        ..writeln('  /// Value: "$value"');
+        ..writeln('  /// Translation for "$docKey"')
+        ..writeln('  /// Value: "$docValue"');
 
       if (args.isEmpty) {
         buffer.writeln(
-          "  String get $camelCaseKey => _context.tr('$key');",
+          "  String get $camelCaseKey => _context.tr('$escapedKey');",
         );
       } else {
         final params = args.map((a) => 'required String $a').join(', ');
-        final mapEntries = args.map((a) => "'$a': $a").join(', ');
+        final mapEntries = args
+            .map((a) => "'${_escapeDartString(a)}': $a")
+            .join(', ');
 
         buffer
           ..writeln('  String $camelCaseKey({$params}) {')
-          ..writeln("    return _context.tr('$key', args: {$mapEntries});")
+          ..writeln(
+            "    return _context.tr('$escapedKey', args: {$mapEntries});",
+          )
           ..writeln('  }');
       }
       buffer.writeln();
     });
 
     buffer.writeln('}');
+  }
+
+  String _escapeDartString(String input) {
+    return input
+        .replaceAll(r'\', r'\\')
+        .replaceAll("'", r"\'")
+        .replaceAll(r'$', r'\$')
+        .replaceAll('\r', r'\r')
+        .replaceAll('\n', r'\n');
+  }
+
+  String _escapeDocComment(String input) {
+    return input.replaceAll('\r', ' ').replaceAll('\n', ' ');
   }
 
   List<String> _extractArgs(String value) {

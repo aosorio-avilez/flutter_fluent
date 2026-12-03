@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../mocks/fake_assets_bundle.dart';
+
 class MockLoggerApi extends Mock implements LoggerApi {}
 
 void main() {
@@ -24,10 +26,21 @@ void main() {
   testWidgets('verify translate works via Context Extension', (tester) async {
     // Configuración simulada
     final locales = [const Locale('en')];
-    final delegates = Fluent.get<LocalizationApi>().getDelegates(
+    final baseDelegates = Fluent.get<LocalizationApi>().getDelegates(
       locales,
       path: 'test/assets/languages',
     );
+    final delegates = [
+      FluentLocalizationDelegate(
+        supportedLocales: locales,
+        path: 'test/assets/languages',
+        assetBundle: FakeAssetBundle(const {
+          'test/assets/languages/en.json':
+              '{"test": {"hello": "Hello {name}!"}}',
+        }),
+      ),
+      ...baseDelegates.skip(1),
+    ];
 
     await tester.pumpWidget(
       MaterialApp(

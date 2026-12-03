@@ -16,11 +16,6 @@ jobs:
       - name: 📚 Git Checkout
         uses: actions/checkout@v6
 
-      - name: 🎯 Setup Dart
-        uses: dart-lang/setup-dart@v1
-        with:
-          sdk: stable
-
       - name: 🐦 Setup Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -90,4 +85,11 @@ jobs:
       - name: 🚀 Publish to pub.dev
         run: |
           cd ${{ env.PACKAGE_DIR }}
-          dart pub publish --force
+          for attempt in 1 2 3; do
+            if dart pub publish --force; then
+              exit 0
+            fi
+            echo "Publish attempt $attempt failed. Retrying in 20s..."
+            sleep 20
+          done
+          exit 1

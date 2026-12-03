@@ -1,3 +1,11 @@
+## 1.9.1
+
+* FIX: Guard `Isolate.run` with `!kIsWeb` in `FluentLocalization.load` so large JSON localization files work in Flutter Web.
+* FIX: Fallback to language-only JSON (`es.json`) when a country-specific file (`es_MX.json`) is missing.
+* FIX: Use `listEquals` and check `locale` in `FluentLocalizationDelegate.shouldReload`.
+* FIX: Remove `test/assets/languages/` from production Flutter assets and delete dead `localization_keys.g.dart` from `lib/src/api/`.
+* FIX: Harden `LocalizationGenerator`, `StringUtils.toCamelCase`, and CLI `exitCode = 1` on generation failure (escaped newlines/quotes/`$`, Dart reserved keywords, uppercase/digit segments).
+
 ## 1.9.0
 
 * CHORE: Updated `fluent_sdk` dependency to `^0.8.0`.

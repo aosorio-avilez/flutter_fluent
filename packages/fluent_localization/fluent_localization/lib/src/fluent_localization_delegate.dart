@@ -1,4 +1,5 @@
 import 'package:fluent_localization/src/fluent_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// A [LocalizationsDelegate] for [FluentLocalization].
@@ -66,6 +67,8 @@ class FluentLocalizationDelegate
 
   @override
   bool shouldReload(FluentLocalizationDelegate old) {
-    return old.path != path || old.supportedLocales != supportedLocales;
+    return old.path != path ||
+        old.locale != locale ||
+        !listEquals(old.supportedLocales, supportedLocales);
   }
 }

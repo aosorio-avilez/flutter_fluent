@@ -22,16 +22,37 @@ class NetworkingRetryInterceptor extends Interceptor {
   /// Key used to store the current retry count in [RequestOptions.extra].
   static const _extraRetryCount = 'retry_count';
 
+  static const _idempotentMethods = {
+    'GET',
+    'HEAD',
+    'PUT',
+    'DELETE',
+    'OPTIONS',
+  };
+
   @override
   Future<void> onError(
     DioException err,
     ErrorInterceptorHandler handler,
   ) async {
     final options = err.requestOptions;
-    final retryConfig =
-        options.extra[extraRetryConfig] as RetryConfig? ?? globalRetryConfig;
+    final perRequestConfig = options.extra[extraRetryConfig] as RetryConfig?;
+    final retryConfig = perRequestConfig ?? globalRetryConfig;
 
     if (retryConfig == null || !_shouldRetry(err)) {
+      return super.onError(err, handler);
+    }
+
+    // Only retry non-idempotent methods (e.g. POST/PATCH) when explicitly
+    // configured per-request, avoiding duplicate mutations globally.
+    if (perRequestConfig == null &&
+        !_idempotentMethods.contains(options.method.toUpperCase())) {
+      return super.onError(err, handler);
+    }
+
+    // Do not retry requests with a finalized FormData body as Dio cannot
+    // resend it.
+    if (options.data is FormData && (options.data as FormData).isFinalized) {
       return super.onError(err, handler);
     }
 

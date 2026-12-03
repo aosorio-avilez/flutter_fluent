@@ -140,6 +140,7 @@ void main() {
             (result as Failure).error.message,
             contains('Unexpected Error'),
           );
+          expect(result.error.data, isNull);
         },
       );
     });

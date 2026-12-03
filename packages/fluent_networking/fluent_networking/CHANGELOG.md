@@ -1,3 +1,10 @@
+## 0.11.1
+
+* FIX: Avoid calling `Isolate.run` on Flutter Web in `NetworkingLogInterceptor` so large payload logs are not silently dropped.
+* FIX: Restrict `globalRetryConfig` in `NetworkingRetryInterceptor` to idempotent HTTP methods (`GET`, `HEAD`, `PUT`, `DELETE`, `OPTIONS`) and skip retrying finalized `FormData` payloads.
+* FIX: Deep-clone cached `Map` and `List` payloads in `NetworkingCacheInterceptor` to prevent cross-request mutation bugs.
+* FIX: Handle empty/`204 No Content` responses cleanly when `T` is nullable/`void` and avoid exposing raw stack traces in `HttpError.data`.
+
 ## 0.11.0
 
 * FEAT: Added `download` method to `NetworkingApi` to support downloading files directly using Dio's native download implementation.

@@ -134,6 +134,20 @@ void main() {
         ),
       ).called(1);
     });
+
+    test(
+      'verify load falls back to languageCode when countryCode file is missing',
+      () async {
+        final localization = FluentLocalization(
+          locale: const Locale('es', 'MX'),
+          bundle: FakeAssetBundle(fakeAssets),
+        );
+
+        await localization.load();
+
+        expect(localization.get('title'), 'Titulo');
+      },
+    );
   });
 }
 

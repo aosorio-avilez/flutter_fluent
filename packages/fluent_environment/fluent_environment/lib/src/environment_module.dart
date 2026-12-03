@@ -19,11 +19,16 @@ class EnvironmentModule extends FluentModule {
     registry
       ..registerLazySingleton<EnvironmentApi>(
         (it) {
+          final environments = availableEnvironments.isEmpty
+              ? [environment]
+              : [
+                  if (!availableEnvironments.contains(environment)) environment,
+                  ...availableEnvironments,
+                ];
+
           final api = EnvironmentApiImpl(
             environment,
-            availableEnvironments.isEmpty
-                ? [environment]
-                : availableEnvironments,
+            environments,
             it,
           );
 
@@ -35,5 +40,17 @@ class EnvironmentModule extends FluentModule {
         },
       )
       ..registerFactory<Environment>((it) => it<EnvironmentApi>().environment);
+  }
+
+  @override
+  void onStop() {
+    try {
+      final api = Fluent.get<EnvironmentApi>();
+      if (api is EnvironmentApiImpl) {
+        api.dispose();
+      }
+    } on Object {
+      // Ignore if EnvironmentApi was never instantiated or already reset.
+    }
   }
 }

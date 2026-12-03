@@ -33,5 +33,14 @@ void main() {
         expect(StringUtils.toCamelCase('alreadyCamelCase'), 'alreadyCamelCase');
       },
     );
+
+    test('toCamelCase handles empty, digits, uppercase, and Dart keywords', () {
+      expect(StringUtils.toCamelCase(''), 'key');
+      expect(StringUtils.toCamelCase('home.2fa'), 'home2fa');
+      expect(StringUtils.toCamelCase('user.ID'), 'userID');
+      expect(StringUtils.toCamelCase('2fa.code'), 'key2faCode');
+      expect(StringUtils.toCamelCase('continue'), 'continueKey');
+      expect(StringUtils.toCamelCase('default'), 'defaultKey');
+    });
   });
 }

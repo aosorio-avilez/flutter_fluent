@@ -19,6 +19,11 @@ class FluentNavigatorObserver extends NavigatorObserver with ChangeNotifier {
     return '/';
   }
 
+  /// Notifies listeners of a declarative or nested route change.
+  void notifyRouteChange() {
+    notifyListeners();
+  }
+
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
     super.didPush(route, previousRoute);

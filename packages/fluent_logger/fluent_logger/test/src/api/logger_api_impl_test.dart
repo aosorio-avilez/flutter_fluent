@@ -23,8 +23,14 @@ void main() {
   });
 
   test('verify logError delegation', () {
+    final stack = StackTrace.current;
     loggerApi.logError('error message');
     verify(() => mockLoggy.log(LogLevel.error, 'error message')).called(1);
+
+    loggerApi.logError('error with stack', stackTrace: stack);
+    verify(
+      () => mockLoggy.log(LogLevel.error, 'error with stack', null, stack),
+    ).called(1);
   });
 
   test('verify logInfo delegation', () {
@@ -33,7 +39,13 @@ void main() {
   });
 
   test('verify logWarning delegation', () {
+    final stack = StackTrace.current;
     loggerApi.logWarning('warning message');
     verify(() => mockLoggy.log(LogLevel.warning, 'warning message')).called(1);
+
+    loggerApi.logWarning('warning with stack', stackTrace: stack);
+    verify(
+      () => mockLoggy.log(LogLevel.warning, 'warning with stack', null, stack),
+    ).called(1);
   });
 }

@@ -32,7 +32,7 @@ abstract class Environment {
   }
 
   @override
-  int get hashCode => name.hashCode ^ type.hashCode;
+  int get hashCode => Object.hash(name, type);
 }
 
 /// Convenience extensions to avoid verbose type checks.
