@@ -146,5 +146,57 @@ void main() {
         verify(() => mockHandler.resolve(response)).called(1);
       },
     );
+
+    test(
+      'should NOT retry non-idempotent POST with globalRetryConfig only',
+      () async {
+        interceptor = NetworkingRetryInterceptor(
+          dio: mockDio,
+          globalRetryConfig: const RetryConfig(
+            maxRetries: 1,
+            retryInterval: Duration.zero,
+          ),
+        );
+
+        final options = RequestOptions(path: 'test', method: 'POST');
+        final error = DioException(
+          requestOptions: options,
+          type: DioExceptionType.connectionTimeout,
+        );
+
+        when(() => mockHandler.next(any())).thenAnswer((_) async {});
+
+        await interceptor.onError(error, mockHandler);
+
+        verifyNever(() => mockDio.fetch<dynamic>(any()));
+        verify(() => mockHandler.next(error)).called(1);
+      },
+    );
+
+    test('should NOT retry when FormData is already finalized', () async {
+      final formData = FormData.fromMap({'name': 'test'});
+      // Finalize the FormData stream so isFinalized becomes true.
+      await formData.finalize().drain<void>();
+
+      final options = RequestOptions(
+        path: 'upload',
+        method: 'POST',
+        data: formData,
+      );
+      options.extra[NetworkingRetryInterceptor.extraRetryConfig] =
+          const RetryConfig(maxRetries: 1, retryInterval: Duration.zero);
+
+      final error = DioException(
+        requestOptions: options,
+        type: DioExceptionType.connectionTimeout,
+      );
+
+      when(() => mockHandler.next(any())).thenAnswer((_) async {});
+
+      await interceptor.onError(error, mockHandler);
+
+      verifyNever(() => mockDio.fetch<dynamic>(any()));
+      verify(() => mockHandler.next(error)).called(1);
+    });
   });
 }

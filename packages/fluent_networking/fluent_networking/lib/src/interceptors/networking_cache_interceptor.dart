@@ -38,7 +38,7 @@ class NetworkingCacheInterceptor extends Interceptor {
         return handler.resolve(
           Response(
             requestOptions: options,
-            data: entry.data,
+            data: _cloneData(entry.data),
             statusCode: entry.statusCode,
             statusMessage: 'OK (Cached)',
           ),
@@ -70,13 +70,25 @@ class NetworkingCacheInterceptor extends Interceptor {
       }
 
       _cache[key] = _CacheEntry(
-        data: response.data,
+        data: _cloneData(response.data),
         statusCode: statusCode,
         expiry: DateTime.now().add(cacheConfig.duration),
       );
     }
 
     super.onResponse(response, handler);
+  }
+
+  dynamic _cloneData(dynamic data) {
+    if (data is Map) {
+      return Map<dynamic, dynamic>.fromEntries(
+        data.entries.map((e) => MapEntry(e.key, _cloneData(e.value))),
+      );
+    }
+    if (data is List) {
+      return data.map(_cloneData).toList();
+    }
+    return data;
   }
 
   String _buildKey(RequestOptions options) {

@@ -35,5 +35,6 @@ void main(List<String> args) async {
     stderr
       ..writeln('❌ Fluent Localization: Generation failed')
       ..writeln('Error: $e');
+    exitCode = 1;
   }
 }

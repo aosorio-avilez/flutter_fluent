@@ -77,6 +77,10 @@ class NetworkingLogInterceptor extends Interceptor {
 
   static const _extraStartTime = 'networking_start_time';
 
+  static const bool _kIsWeb =
+      bool.fromEnvironment('dart.library.js_interop') ||
+      bool.fromEnvironment('dart.library.js_util');
+
   static const _encoder = JsonEncoder.withIndent('  ');
 
   @override
@@ -106,7 +110,7 @@ class NetworkingLogInterceptor extends Interceptor {
     final data = _toSendableData(options.data);
     final sensitiveBodyKeys = _sensitiveBodyKeys;
 
-    if (_isLargeData(data)) {
+    if (!_kIsWeb && _isLargeData(data)) {
       unawaited(
         Isolate.run(() {
           return _formatRequestLog(
@@ -162,7 +166,7 @@ class NetworkingLogInterceptor extends Interceptor {
     final data = _toSendableData(response.data);
     final sensitiveBodyKeys = _sensitiveBodyKeys;
 
-    if (_isLargeData(data)) {
+    if (!_kIsWeb && _isLargeData(data)) {
       unawaited(
         Isolate.run(() {
           return _formatResponseLog(
@@ -225,7 +229,7 @@ class NetworkingLogInterceptor extends Interceptor {
     final sensitiveBodyKeys = _sensitiveBodyKeys;
     final stackTrace = err.stackTrace;
 
-    if (_isLargeData(responseData)) {
+    if (!_kIsWeb && _isLargeData(responseData)) {
       unawaited(
         Isolate.run(() {
               return _formatErrorLog(

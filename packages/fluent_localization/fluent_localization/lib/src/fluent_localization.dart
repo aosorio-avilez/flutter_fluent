@@ -89,7 +89,18 @@ class FluentLocalization {
     final filePath = '$path/$locale.json';
 
     try {
-      final content = await _bundle.loadString(filePath);
+      var content = '';
+      try {
+        content = await _bundle.loadString(filePath);
+      } on Object {
+        final countryCode = locale.countryCode;
+        if (countryCode != null && countryCode.isNotEmpty) {
+          final fallbackPath = '$path/${locale.languageCode}.json';
+          content = await _bundle.loadString(fallbackPath);
+        } else {
+          rethrow;
+        }
+      }
 
       if (content.isEmpty) return;
 
@@ -97,7 +108,7 @@ class FluentLocalization {
 
       if (_parserOverride != null) {
         strings = await _parserOverride!(content);
-      } else if (content.length < _kJsonIsolateThreshold) {
+      } else if (kIsWeb || content.length < _kJsonIsolateThreshold) {
         strings = parseJson(content);
       } else {
         strings = await Isolate.run(() => parseJson(content));

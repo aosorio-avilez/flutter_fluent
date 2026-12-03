@@ -40,8 +40,12 @@ class EnvironmentInspector extends StatelessWidget {
               .toSet();
           final availableEnvironments = environmentApi.availableEnvironments;
           final registeredActions = environmentApi.registeredActions;
+          final featureKeys = environment.features.keys.toList();
+          final valueEntries = environment.values.entries.toList();
+          final maxHeight = MediaQuery.sizeOf(context).height * 0.85;
 
           return Container(
+            constraints: BoxConstraints(maxHeight: maxHeight),
             padding: const EdgeInsets.all(16),
             child: SingleChildScrollView(
               child: Column(
@@ -142,7 +146,7 @@ class EnvironmentInspector extends StatelessWidget {
                     ),
                     const Divider(height: 24),
                   ],
-                  if (environment.features.isNotEmpty) ...[
+                  if (featureKeys.isNotEmpty) ...[
                     Text(
                       'Features',
                       style: theme.textTheme.titleMedium?.copyWith(
@@ -153,9 +157,9 @@ class EnvironmentInspector extends StatelessWidget {
                     ListView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      itemCount: environment.features.length,
+                      itemCount: featureKeys.length,
                       itemBuilder: (context, index) {
-                        final key = environment.features.keys.elementAt(index);
+                        final key = featureKeys[index];
                         final isEnabled = environmentApi.isFeatureEnabled(key);
 
                         return SwitchListTile(
@@ -229,7 +233,7 @@ class EnvironmentInspector extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  if (environment.values.isEmpty)
+                  if (valueEntries.isEmpty)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 24),
                       child: Center(
@@ -240,18 +244,19 @@ class EnvironmentInspector extends StatelessWidget {
                     ListView.separated(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      itemCount: environment.values.length,
+                      itemCount: valueEntries.length,
                       separatorBuilder: (context, index) =>
                           const Divider(height: 1),
                       itemBuilder: (context, index) {
-                        final key = environment.values.keys.elementAt(index);
-                        final value = environment.values[key];
+                        final entry = valueEntries[index];
+                        final key = entry.key;
+                        final value = entry.value;
                         final isSensitive = sensitiveKeys.contains(
                           key.toLowerCase(),
                         );
                         final stringValue = isSensitive
                             ? '***REDACTED***'
-                            : (value ?? 'N/A');
+                            : value;
 
                         return Padding(
                           padding: const EdgeInsets.symmetric(vertical: 8),
@@ -288,7 +293,7 @@ class EnvironmentInspector extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                              if (value != null && !isSensitive)
+                              if (!isSensitive)
                                 IconButton(
                                   icon: const Icon(Icons.copy_all, size: 20),
                                   tooltip: 'Copy "$key" to clipboard',

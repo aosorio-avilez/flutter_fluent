@@ -133,5 +133,33 @@ void main() {
         expect(content, contains("String get hola => _context.tr('hola');"));
       },
     );
+
+    test('should escape quotes, dollar signs, and newlines safely', () async {
+      final file = File('$inputPath/en.json');
+      await file.writeAsString(r'''
+      {
+        "price's": "Cost is $10\nNext line",
+        "continue": "Continue"
+      }
+      ''');
+
+      final generator = LocalizationGenerator(
+        inputPath: inputPath,
+        outputPath: outputPath,
+      );
+
+      await generator.generate();
+
+      final content = await File(outputPath).readAsString();
+      expect(
+        content,
+        contains(r"String get prices => _context.tr('price\'s');"),
+      );
+      expect(content, contains(r'/// Value: "Cost is $10 Next line"'));
+      expect(
+        content,
+        contains("String get continueKey => _context.tr('continue');"),
+      );
+    });
   });
 }

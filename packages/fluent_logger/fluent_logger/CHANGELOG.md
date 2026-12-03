@@ -1,3 +1,7 @@
+## 0.7.1
+
+* FIX: Pass `stackTrace` to the proper positional argument (`stackTrace`) of `Loggy.log` in `LoggerApiImpl.logError` and `LoggerApiImpl.logWarning` instead of the `error` argument.
+
 ## 0.7.0
 
 * CHORE: Updated `fluent_sdk` dependency to `^0.8.0`.

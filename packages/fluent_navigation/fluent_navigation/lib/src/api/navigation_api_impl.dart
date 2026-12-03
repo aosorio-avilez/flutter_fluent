@@ -4,7 +4,9 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 class NavigationApiImpl extends NavigationApi {
-  NavigationApiImpl(this._router, this._navigatorKey, this._observer);
+  NavigationApiImpl(this._router, this._navigatorKey, this._observer) {
+    _router.routerDelegate.addListener(_onRouterChanged);
+  }
 
   /// Internal reference to the registered [GoRouter].
   final GoRouter _router;
@@ -12,6 +14,15 @@ class NavigationApiImpl extends NavigationApi {
   final GlobalKey<NavigatorState> _navigatorKey;
 
   final FluentNavigatorObserver _observer;
+
+  void _onRouterChanged() {
+    _observer.notifyRouteChange();
+  }
+
+  /// Releases internal router listeners.
+  void dispose() {
+    _router.routerDelegate.removeListener(_onRouterChanged);
+  }
 
   @override
   GlobalKey<NavigatorState> get navigatorKey => _navigatorKey;
@@ -27,7 +38,7 @@ class NavigationApiImpl extends NavigationApi {
       routeName,
       extra: extra,
       pathParameters: params,
-      queryParameters: queryParams,
+      queryParameters: _normalizeQueryParams(queryParams),
     );
   }
 
@@ -42,7 +53,7 @@ class NavigationApiImpl extends NavigationApi {
       routeName,
       extra: extra,
       pathParameters: params,
-      queryParameters: queryParams,
+      queryParameters: _normalizeQueryParams(queryParams),
     );
   }
 
@@ -57,8 +68,21 @@ class NavigationApiImpl extends NavigationApi {
       routeName,
       extra: extra,
       pathParameters: params,
-      queryParameters: queryParams,
+      queryParameters: _normalizeQueryParams(queryParams),
     );
+  }
+
+  Map<String, dynamic> _normalizeQueryParams(
+    Map<String, dynamic> queryParams,
+  ) {
+    if (queryParams.isEmpty) return queryParams;
+    return <String, dynamic>{
+      for (final entry in queryParams.entries)
+        if (entry.value != null)
+          entry.key: entry.value is Iterable
+              ? (entry.value as Iterable).map((e) => e.toString()).toList()
+              : entry.value.toString(),
+    };
   }
 
   @override

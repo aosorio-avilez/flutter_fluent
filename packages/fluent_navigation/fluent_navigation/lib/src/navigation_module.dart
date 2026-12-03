@@ -51,7 +51,7 @@ class NavigationModule extends FluentModule {
         },
       )
       ..registerSingleton<InternalNavigationApi>(
-        (it) => const InternalNavigationApiImpl(),
+        InternalNavigationApiImpl.new,
       )
       // Use lazy singleton to defer initialization
       // until the API is actually used.
@@ -62,5 +62,29 @@ class NavigationModule extends FluentModule {
           it<FluentNavigatorObserver>(),
         ),
       );
+  }
+
+  @override
+  void onStop() {
+    try {
+      final api = Fluent.get<NavigationApi>();
+      if (api is NavigationApiImpl) {
+        api.dispose();
+      }
+    } on Object {
+      // Ignore if NavigationApi was not instantiated.
+    }
+
+    try {
+      Fluent.get<GoRouter>().dispose();
+    } on Object {
+      // Ignore if GoRouter was not instantiated.
+    }
+
+    try {
+      Fluent.get<FluentNavigatorObserver>().dispose();
+    } on Object {
+      // Ignore if FluentNavigatorObserver was not instantiated.
+    }
   }
 }

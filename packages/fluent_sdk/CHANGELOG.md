@@ -1,3 +1,10 @@
+## 0.8.1
+
+* FIX: Track modules in `Fluent.build` only after `onCreate` succeeds so `Fluent.reset` does not invoke `onStop` on uninitialized modules.
+* FIX: Ensure `Fluent.reset` invokes `onStop` for all initialized modules and resets the `GetIt` container even if a module throws during `onStop`.
+* FIX: Preserve the previous `allowReassignment` setting in `Fluent.mock`.
+* FEAT: Add optional `{String? instanceName}` parameter to `Fluent.get` and `Fluent.mock` (100% backwards-compatible).
+
 ## 0.8.0
 
 * FEAT: Added `resetLazySingleton` and `unregister` methods to `Registry` interface to support dynamic dependency management.

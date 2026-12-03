@@ -48,6 +48,45 @@ void main() {
     const module = EnvironmentModule(environment: env);
     expect(module, isA<EnvironmentModule>());
   });
+
+  test(
+    'includes initial environment when missing from availableEnvironments',
+    () async {
+      final env1 = MockEnvironment();
+      final env2 = MockEnvironment();
+
+      await Fluent.build([
+        EnvironmentModule(
+          environment: env1,
+          availableEnvironments: [env2],
+        ),
+      ]);
+      addTearDown(Fluent.reset);
+
+      final api = Fluent.get<EnvironmentApi>();
+      expect(api.availableEnvironments, equals([env1, env2]));
+    },
+  );
+
+  test(
+    'registerEnvironmentAction is exported from barrel and registers actions',
+    () async {
+      final env = MockEnvironment();
+
+      await Fluent.build([EnvironmentModule(environment: env)]);
+      addTearDown(Fluent.reset);
+
+      final registry = Fluent.get<EnvironmentApi>() as EnvironmentApiImpl;
+      registry.registry.registerEnvironmentAction(
+        EnvironmentAction(label: 'Barrel Action', onTap: (_) {}),
+      );
+
+      expect(
+        Fluent.get<EnvironmentApi>().registeredActions.map((a) => a.label),
+        contains('Barrel Action'),
+      );
+    },
+  );
 }
 
 class TestEnvironment extends Environment {

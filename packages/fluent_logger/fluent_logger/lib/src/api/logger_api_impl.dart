@@ -15,7 +15,7 @@ class LoggerApiImpl extends LoggerApi {
   @override
   @pragma('vm:prefer-inline')
   void logError(dynamic message, {StackTrace? stackTrace}) {
-    _loggy.log(LogLevel.error, message, stackTrace);
+    _loggy.log(LogLevel.error, message, null, stackTrace);
   }
 
   @override
@@ -27,6 +27,6 @@ class LoggerApiImpl extends LoggerApi {
   @override
   @pragma('vm:prefer-inline')
   void logWarning(dynamic message, {StackTrace? stackTrace}) {
-    _loggy.log(LogLevel.warning, message, stackTrace);
+    _loggy.log(LogLevel.warning, message, null, stackTrace);
   }
 }

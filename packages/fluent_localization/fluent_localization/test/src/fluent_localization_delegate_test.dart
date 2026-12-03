@@ -1,4 +1,6 @@
 import 'package:fluent_localization/src/fluent_localization.dart';
+import 'package:fluent_localization/src/fluent_localization_delegate.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../mocks/fake_assets_bundle.dart';
@@ -42,6 +44,22 @@ void main() {
       await localization.load();
 
       expect(localization.get('title'), 'title');
+    });
+
+    test('shouldReload compares list values and locale', () {
+      const delegate1 = FluentLocalizationDelegate(
+        supportedLocales: [Locale('en'), Locale('es')],
+      );
+      const delegate2 = FluentLocalizationDelegate(
+        supportedLocales: [Locale('en'), Locale('es')],
+      );
+      const delegate3 = FluentLocalizationDelegate(
+        supportedLocales: [Locale('en'), Locale('es')],
+        locale: Locale('es'),
+      );
+
+      expect(delegate1.shouldReload(delegate2), isFalse);
+      expect(delegate1.shouldReload(delegate3), isTrue);
     });
   });
 }

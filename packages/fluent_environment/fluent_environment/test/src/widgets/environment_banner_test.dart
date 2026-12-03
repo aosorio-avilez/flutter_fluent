@@ -332,4 +332,64 @@ void main() {
       expect(hapticCall.arguments, 'HapticFeedbackType.mediumImpact');
     },
   );
+
+  testWidgets(
+    'should render explicit environment even without EnvironmentApi registered',
+    (tester) async {
+      await Fluent.reset();
+      when(() => mockEnv.type).thenReturn(EnvironmentType.dev);
+      when(() => mockEnv.name).thenReturn('LOCAL');
+      when(() => mockEnv.color).thenReturn(Colors.green);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          debugShowCheckedModeBanner: false,
+          home: Scaffold(
+            body: EnvironmentBanner(
+              environment: mockEnv,
+              child: const Text('Standalone'),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.byType(Banner), findsOneWidget);
+      expect(find.text('Standalone'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(EnvironmentBanner),
+          matching: find.byType(Stack),
+        ),
+        findsNothing,
+      );
+    },
+  );
+
+  testWidgets('should use AlignmentDirectional for inspector overlay', (
+    tester,
+  ) async {
+    when(() => mockEnv.type).thenReturn(EnvironmentType.dev);
+    when(() => mockEnv.name).thenReturn('DEV');
+    when(() => mockEnv.color).thenReturn(Colors.red);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            body: EnvironmentBanner(
+              environment: mockEnv,
+              enableInspector: true,
+              location: BannerLocation.topStart,
+              child: const Text('RTL'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final align = tester.widget<Align>(find.byType(Align));
+    expect(align.alignment, AlignmentDirectional.topStart);
+  });
 }

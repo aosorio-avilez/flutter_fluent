@@ -139,14 +139,17 @@ class NetworkingApiImpl extends NetworkingApi {
   ) async {
     try {
       final response = await call();
-      return Success(response.data as T);
+      final dynamic data = response.data;
+      if (data == null && null is T) {
+        return Success(null as T);
+      }
+      return Success(data as T);
     } on DioException catch (e) {
       return Failure(_mapDioError(e));
-    } on Object catch (e, s) {
+    } on Object catch (e) {
       return Failure(
         HttpError(
           message: 'Unexpected Error: $e',
-          data: s.toString(),
         ),
       );
     }

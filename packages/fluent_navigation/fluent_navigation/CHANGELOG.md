@@ -1,3 +1,11 @@
+## 1.12.1
+
+* FIX: Return an empty route list instead of throwing `StateError` in `InternalNavigationApiImpl.getRegisteredRoutes` when no routes were registered.
+* FIX: Use `get<FluentRoutes>()` on the `Registry` instance in `RegistryExtension.registerRoute`.
+* FIX: Dispose `NavigationApiImpl` listener, `GoRouter`, and `FluentNavigatorObserver` in `NavigationModule.onStop`.
+* FIX: Sync `GoRouter.routerDelegate` notifications with `FluentNavigatorObserver` so `routeListenable` reflects `ShellRoute` and `StatefulShellRoute` transitions.
+* FIX: Safely normalize non-String values in `queryParams` to strings before delegating to `GoRouter`.
+
 ## 1.12.0
 
 * **Feature**: Re-exported `StatefulNavigationShell`, `StatefulShellBranch`, and `StatefulShellRoute` from `fluent_navigation.dart`.

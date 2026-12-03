@@ -111,4 +111,38 @@ void main() {
 
     verify(() => requestHandler.next(forceOptions)).called(1);
   });
+
+  test('should deep clone cached Map/List to isolate mutations', () {
+    const cacheConfig = CacheConfig(duration: Duration(seconds: 5));
+    final options = RequestOptions(
+      path: '/clone',
+      extra: {NetworkingCacheInterceptor.extraCacheConfig: cacheConfig},
+    );
+    final originalData = {
+      'user': {'name': 'Alice'},
+      'roles': ['admin'],
+    };
+    final response = Response<dynamic>(
+      requestOptions: options,
+      data: originalData,
+      statusCode: 200,
+    );
+
+    interceptor.onResponse(response, responseHandler);
+
+    // Mutate original data after caching
+    (originalData['user']! as Map)['name'] = 'Mutated';
+    (originalData['roles']! as List).add('hacker');
+
+    interceptor.onRequest(options, requestHandler);
+
+    final captured = verify(
+      () => requestHandler.resolve(captureAny()),
+    ).captured;
+    final cachedResponse = captured.first as Response<dynamic>;
+    final cachedMap = cachedResponse.data as Map<dynamic, dynamic>;
+
+    expect((cachedMap['user'] as Map)['name'], 'Alice');
+    expect(cachedMap['roles'], ['admin']);
+  });
 }
