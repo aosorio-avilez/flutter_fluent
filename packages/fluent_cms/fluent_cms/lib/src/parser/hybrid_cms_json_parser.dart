@@ -16,7 +16,7 @@ class HybridCmsJsonParser {
   /// Parses [rawJson] into a [CmsPage] using the hybrid 50KB threshold.
   Future<CmsPage> parse(String rawJson) {
     if (rawJson.length < isolateThreshold) {
-      return Future<CmsPage>.value(parseSync(rawJson));
+      return Future<CmsPage>.syncValue(parseSync(rawJson));
     }
     return Isolate.run<CmsPage>(() => parseSync(rawJson));
   }
