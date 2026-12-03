@@ -8,7 +8,7 @@ import 'package:flutter/foundation.dart';
 @immutable
 class ModuleNode {
   /// Creates a [ModuleNode].
-  const ModuleNode({
+  const new({
     required this.id,
     required this.type,
     this.platforms,
@@ -23,7 +23,7 @@ class ModuleNode {
   });
 
   /// Deserializes a [ModuleNode] from a JSON map.
-  factory ModuleNode.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     List<String>? parsedPlatforms;
     final rawPlatforms = json['platforms'];
     if (rawPlatforms is List) {
@@ -266,7 +266,7 @@ class ModuleNode {
 }
 
 class _ModuleNodeEquatable extends Equatable {
-  const _ModuleNodeEquatable(this.node);
+  const new(this.node);
 
   final ModuleNode node;
 

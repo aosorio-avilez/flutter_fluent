@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:fluent_localization/src/generator/localization_generator.dart';
 
 void main(List<String> args) async {

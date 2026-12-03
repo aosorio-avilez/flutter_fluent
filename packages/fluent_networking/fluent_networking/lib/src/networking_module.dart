@@ -8,9 +8,7 @@ import 'package:fluent_networking/src/interceptors/networking_retry_interceptor.
 import 'package:fluent_networking/src/networking_api_impl.dart';
 
 class NetworkingModule extends FluentModule {
-  const NetworkingModule({
-    required this.config,
-  });
+  const new({required this.config});
 
   final NetworkingConfig config;
 

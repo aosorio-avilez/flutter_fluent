@@ -2,7 +2,7 @@ import 'package:go_router/go_router.dart';
 
 /// Interface defined to use the fluent navigation functionalities
 abstract class InternalNavigationApi {
-  const InternalNavigationApi();
+  const new();
 
   /// Get all registered routes
   List<RouteBase> getRegisteredRoutes();

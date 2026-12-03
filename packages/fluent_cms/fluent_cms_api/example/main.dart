@@ -1,5 +1,5 @@
 import 'package:fluent_cms_api/fluent_cms_api.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Minimal example demonstrating how to declare an [SduiModule] and construct
 /// an immutable [CmsPage] AST definition using the `fluent_cms_api` contract.
@@ -16,10 +16,7 @@ void main() {
           ModuleNode(
             id: 'promo_banner_1',
             type: 'promo_banner',
-            props: {
-              'title': 'Summer Super Sale',
-              'discount': 40,
-            },
+            props: {'title': 'Summer Super Sale', 'discount': 40},
           ),
         ],
       ),
@@ -40,7 +37,7 @@ void main() {
 /// A sample SDUI module implementing the public [SduiModule] contract.
 class PromoBannerModule extends SduiModule {
   /// Creates a [PromoBannerModule].
-  const PromoBannerModule();
+  const new();
 
   @override
   String get type => 'promo_banner';

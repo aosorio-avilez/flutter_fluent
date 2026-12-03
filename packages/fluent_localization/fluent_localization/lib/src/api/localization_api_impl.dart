@@ -1,8 +1,10 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:fluent_localization/fluent_localization.dart';
 import 'package:fluent_localization/src/fluent_localization.dart';
 import 'package:fluent_logger_api/fluent_logger_api.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
+import 'package:material_ui/material_ui.dart';
 
 class LocalizationApiImpl extends LocalizationApi {
   @override

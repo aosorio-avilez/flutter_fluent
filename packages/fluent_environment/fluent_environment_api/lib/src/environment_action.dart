@@ -4,11 +4,7 @@ import 'package:flutter/widgets.dart';
 /// inspector.
 class EnvironmentAction {
   /// Creates an [EnvironmentAction].
-  const EnvironmentAction({
-    required this.label,
-    required this.onTap,
-    this.icon,
-  });
+  const new({required this.label, required this.onTap, this.icon});
 
   /// The label displayed for the action.
   final String label;

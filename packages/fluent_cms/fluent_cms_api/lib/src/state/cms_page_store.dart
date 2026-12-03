@@ -8,7 +8,7 @@ typedef CmsFieldValidator = String? Function(Object? value);
 /// optimistic mutations, and form validation.
 abstract class CmsPageStore {
   /// Creates a [CmsPageStore].
-  const CmsPageStore();
+  const new();
 
   /// Retrieves the current value for [key] cast to [T], or `null` if absent
   /// or incompatible.

@@ -4,7 +4,7 @@ import 'package:fluent_networking/src/networking_api_impl.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:test/test.dart';
 
-class MockDio extends Mock implements Dio {}
+class MockDio extends Mock implements Dio;
 
 void main() {
   late MockDio mockDio;
@@ -26,18 +26,14 @@ void main() {
     group('GET', () {
       test('should return Success when status is 200', () async {
         // Arrange
-        when(
-          () => mockDio.get<dynamic>(
-            any(),
-            options: any(named: 'options'),
-          ),
-        ).thenAnswer(
-          (_) async => Response(
-            requestOptions: RequestOptions(path: '/'),
-            statusCode: 200,
-            data: {'id': 1},
-          ),
-        );
+        when(() => mockDio.get<dynamic>(any(), options: any(named: 'options')))
+            .thenAnswer(
+              (_) async => Response(
+                requestOptions: RequestOptions(path: '/'),
+                statusCode: 200,
+                data: {'id': 1},
+              ),
+            );
 
         // Act
         final result = await networkingApi.get<Map<String, dynamic>>('/');
@@ -49,14 +45,13 @@ void main() {
 
       test('should pass retryConfig to Dio options', () async {
         const retryConfig = RetryConfig(maxRetries: 5);
-        when(
-          () => mockDio.get<dynamic>(any(), options: any(named: 'options')),
-        ).thenAnswer(
-          (_) async => Response(
-            requestOptions: RequestOptions(path: '/'),
-            statusCode: 200,
-          ),
-        );
+        when(() => mockDio.get<dynamic>(any(), options: any(named: 'options')))
+            .thenAnswer(
+              (_) async => Response(
+                requestOptions: RequestOptions(path: '/'),
+                statusCode: 200,
+              ),
+            );
 
         await networkingApi.get<void>('/', retryConfig: retryConfig);
 
@@ -75,14 +70,13 @@ void main() {
         const retryConfig = RetryConfig(maxRetries: 5);
         final originalOptions = Options(extra: {'existing': 'value'});
 
-        when(
-          () => mockDio.get<dynamic>(any(), options: any(named: 'options')),
-        ).thenAnswer(
-          (_) async => Response(
-            requestOptions: RequestOptions(path: '/'),
-            statusCode: 200,
-          ),
-        );
+        when(() => mockDio.get<dynamic>(any(), options: any(named: 'options')))
+            .thenAnswer(
+              (_) async => Response(
+                requestOptions: RequestOptions(path: '/'),
+                statusCode: 200,
+              ),
+            );
 
         await networkingApi.get<void>(
           '/',
@@ -310,18 +304,16 @@ void main() {
             ),
             options: any<Options>(named: 'options'),
           ),
-        ).thenAnswer(
-          (invocation) async {
-            final callback =
-                invocation.namedArguments[#onReceiveProgress]
-                    as ProgressCallback?;
-            callback?.call(50, 100);
-            return Response(
-              requestOptions: RequestOptions(path: '/'),
-              statusCode: 200,
-            );
-          },
-        );
+        ).thenAnswer((invocation) async {
+          final callback =
+              invocation.namedArguments[#onReceiveProgress]
+                  as ProgressCallback?;
+          callback?.call(50, 100);
+          return Response(
+            requestOptions: RequestOptions(path: '/'),
+            statusCode: 200,
+          );
+        });
 
         await networkingApi.download<void>(
           '/',

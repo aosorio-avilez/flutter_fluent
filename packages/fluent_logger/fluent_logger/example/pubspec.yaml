@@ -5,11 +5,12 @@ version: 0.1.0
 resolution: workspace
 
 environment:
-  sdk: '^3.9.2'
+  sdk: '^3.14.0'
 
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.12.0
   flutter_fluent_logger:
 
 dev_dependencies:

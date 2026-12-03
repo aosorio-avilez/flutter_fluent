@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 @immutable
 class ZoneConstraints extends Equatable {
   /// Creates a [ZoneConstraints].
-  const ZoneConstraints({
+  const new({
     this.minWidth,
     this.maxWidth,
     this.allowInPinnedZone = true,

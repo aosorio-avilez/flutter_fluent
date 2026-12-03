@@ -5,14 +5,14 @@ import 'package:flutter/foundation.dart';
 @immutable
 class OptimisticMutation extends Equatable {
   /// Creates an [OptimisticMutation].
-  const OptimisticMutation({
+  const new({
     required this.key,
     required this.value,
     this.rollbackOnError = true,
   });
 
   /// Deserializes an [OptimisticMutation] from a JSON map.
-  factory OptimisticMutation.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     return OptimisticMutation(
       key: json['key'] as String? ?? '',
       value: json['value'],
@@ -60,7 +60,7 @@ class OptimisticMutation extends Equatable {
 @immutable
 class ActionNode extends Equatable {
   /// Creates an [ActionNode].
-  const ActionNode({
+  const new({
     required this.actionType,
     this.target,
     this.concurrency = 'dropIfBusy',
@@ -73,7 +73,7 @@ class ActionNode extends Equatable {
   });
 
   /// Deserializes an [ActionNode] from a JSON map.
-  factory ActionNode.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     Map<String, dynamic>? parsedPayload;
     final rawPayload = json['payload'];
     if (rawPayload is Map) {

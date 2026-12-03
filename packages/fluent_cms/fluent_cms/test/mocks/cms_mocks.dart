@@ -5,12 +5,12 @@ import 'package:fluent_networking_api/fluent_networking_api.dart';
 import 'package:fluent_sdk/fluent_sdk.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockLoggerApi extends Mock implements LoggerApi {}
+class MockLoggerApi extends Mock implements LoggerApi;
 
-class MockNetworkingApi extends Mock implements NetworkingApi {}
+class MockNetworkingApi extends Mock implements NetworkingApi;
 
-class MockEnvironmentApi extends Mock implements EnvironmentApi {}
+class MockEnvironmentApi extends Mock implements EnvironmentApi;
 
-class MockRegistry extends Mock implements Registry {}
+class MockRegistry extends Mock implements Registry;
 
-class MockCmsApi extends Mock implements CmsApi {}
+class MockCmsApi extends Mock implements CmsApi;

@@ -2,7 +2,7 @@ import 'package:fluent_navigation/fluent_navigation.dart';
 import 'package:fluent_navigation/src/api/internal_navigation_api.dart';
 
 class InternalNavigationApiImpl extends InternalNavigationApi {
-  const InternalNavigationApiImpl([this._registry]);
+  const new([this._registry]);
 
   final Registry? _registry;
 

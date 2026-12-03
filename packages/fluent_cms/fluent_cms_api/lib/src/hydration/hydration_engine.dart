@@ -8,7 +8,7 @@ typedef FeatureFlagLookup = bool Function(String flagKey);
 @immutable
 class HydrationScope extends Equatable {
   /// Creates a [HydrationScope].
-  const HydrationScope({
+  const new({
     this.dataContext = const <String, dynamic>{},
     this.clientContext = const <String, dynamic>{},
     this.stateValues = const <String, dynamic>{},
@@ -79,7 +79,7 @@ class HydrationScope extends Equatable {
 /// conditions.
 abstract class HydrationEngine {
   /// Creates a [HydrationEngine].
-  const HydrationEngine();
+  const new();
 
   /// Resolves a string containing optional `{{...}}` placeholders.
   String resolveString(

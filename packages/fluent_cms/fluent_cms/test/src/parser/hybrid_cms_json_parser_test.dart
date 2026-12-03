@@ -22,10 +22,7 @@ void main() {
   }
 }
 ''';
-      expect(
-        smallJson.length,
-        lessThan(HybridCmsJsonParser.isolateThreshold),
-      );
+      expect(smallJson.length, lessThan(HybridCmsJsonParser.isolateThreshold));
 
       final page = await parser.parse(smallJson);
       expect(page.pageId, 'small_page');

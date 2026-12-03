@@ -1,5 +1,5 @@
 import 'package:fluent_navigation/fluent_navigation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PageD extends StatelessWidget {
   const PageD({super.key});

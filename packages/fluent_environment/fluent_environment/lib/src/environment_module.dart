@@ -4,7 +4,7 @@ import 'package:fluent_sdk/fluent_sdk.dart';
 
 /// Registers the environment dependencies.
 class EnvironmentModule extends FluentModule {
-  const EnvironmentModule({
+  const new({
     required this.environment,
     this.availableEnvironments = const [],
     this.resetServices = const [],
@@ -17,28 +17,22 @@ class EnvironmentModule extends FluentModule {
   @override
   void onCreate(Registry registry) {
     registry
-      ..registerLazySingleton<EnvironmentApi>(
-        (it) {
-          final environments = availableEnvironments.isEmpty
-              ? [environment]
-              : [
-                  if (!availableEnvironments.contains(environment)) environment,
-                  ...availableEnvironments,
-                ];
+      ..registerLazySingleton<EnvironmentApi>((it) {
+        final environments = availableEnvironments.isEmpty
+            ? [environment]
+            : [
+                if (!availableEnvironments.contains(environment)) environment,
+                ...availableEnvironments,
+              ];
 
-          final api = EnvironmentApiImpl(
-            environment,
-            environments,
-            it,
-          );
+        final api = EnvironmentApiImpl(environment, environments, it);
 
-          for (final resetService in resetServices) {
-            resetService(api);
-          }
+        for (final resetService in resetServices) {
+          resetService(api);
+        }
 
-          return api;
-        },
-      )
+        return api;
+      })
       ..registerFactory<Environment>((it) => it<EnvironmentApi>().environment);
   }
 

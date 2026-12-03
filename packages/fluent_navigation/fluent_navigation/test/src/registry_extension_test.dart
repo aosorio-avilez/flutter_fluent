@@ -1,6 +1,6 @@
 import 'package:fluent_navigation/fluent_navigation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 class TestModule extends FluentModule {
   @override
@@ -51,12 +51,9 @@ void main() {
     expect(Fluent.get<FluentRoutes>(), isA<FluentRoutes>());
   });
 
-  test(
-    '''registerRoute when previous registered route should add route to current list of routes''',
-    () async {
-      await Fluent.build([TestModule2()]);
+  test('''registerRoute when previous registered route should add route to current list of routes''', () async {
+    await Fluent.build([TestModule2()]);
 
-      expect(Fluent.get<FluentRoutes>().length, 2);
-    },
-  );
+    expect(Fluent.get<FluentRoutes>().length, 2);
+  });
 }

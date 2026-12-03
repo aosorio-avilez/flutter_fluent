@@ -2,7 +2,7 @@ import 'package:fluent_sdk/fluent_sdk.dart';
 import 'package:test/test.dart';
 
 class TestModule extends FluentModule {
-  TestModule(this.name, this.log);
+  new(this.name, this.log);
   final List<String> log;
   final String name;
 
@@ -30,7 +30,7 @@ class FailingCreateModule extends FluentModule {
 }
 
 class FailingStopModule extends FluentModule {
-  FailingStopModule(this.name, this.log);
+  new(this.name, this.log);
   final List<String> log;
   final String name;
 
@@ -90,10 +90,7 @@ void main() {
 
       await Fluent.reset();
 
-      expect(log, [
-        'ModuleA:build',
-        'ModuleA:onStop',
-      ]);
+      expect(log, ['ModuleA:build', 'ModuleA:onStop']);
     },
   );
 

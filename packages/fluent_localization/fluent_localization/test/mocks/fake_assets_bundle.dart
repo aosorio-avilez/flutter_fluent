@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart'; // Para ByteData si es necesario
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart'; // Para ByteData si es necesario
 
 class FakeAssetBundle extends AssetBundle {
-  FakeAssetBundle(this.data);
+  new(this.data);
 
   final Map<String, String> data;
 

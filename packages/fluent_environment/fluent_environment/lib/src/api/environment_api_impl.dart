@@ -3,14 +3,11 @@ import 'package:fluent_environment/src/widgets/environment_inspector.dart';
 import 'package:fluent_environment_api/fluent_environment_api.dart';
 import 'package:fluent_sdk/fluent_sdk.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class EnvironmentApiImpl extends EnvironmentApi {
-  EnvironmentApiImpl(
-    Environment environment,
-    this.availableEnvironments,
-    this.registry,
-  ) : _environmentNotifier = _EnvironmentNotifier(environment);
+  new(Environment environment, this.availableEnvironments, this.registry)
+    : _environmentNotifier = _EnvironmentNotifier(environment);
 
   final _EnvironmentNotifier _environmentNotifier;
   final Registry registry;
@@ -98,7 +95,7 @@ class EnvironmentApiImpl extends EnvironmentApi {
 }
 
 class _EnvironmentNotifier extends ValueNotifier<Environment> {
-  _EnvironmentNotifier(super._value);
+  new(super._value);
 
   void refresh() => notifyListeners();
 }

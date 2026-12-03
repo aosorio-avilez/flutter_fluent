@@ -14,9 +14,7 @@ import 'package:loggy/loggy.dart';
 /// {@endtemplate}
 class LoggerModule extends FluentModule {
   /// {@macro logger_module}
-  const LoggerModule({
-    LoggerConfig? config,
-  }) : config = config ?? const LoggerConfig();
+  const new({LoggerConfig? config}) : config = config ?? const LoggerConfig();
 
   /// The configuration for the logger module.
   final LoggerConfig config;
@@ -49,7 +47,7 @@ class LoggerModule extends FluentModule {
 /// A [LoggyPrinter] that does nothing, effectively disabling logging output.
 class DisabledPrinter extends LoggyPrinter {
   /// Creates a [DisabledPrinter].
-  const DisabledPrinter();
+  const new();
 
   @override
   void onLog(LogRecord record) {

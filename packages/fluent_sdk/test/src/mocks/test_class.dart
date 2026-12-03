@@ -1,1 +1,1 @@
-class TestClass {}
+class TestClass;

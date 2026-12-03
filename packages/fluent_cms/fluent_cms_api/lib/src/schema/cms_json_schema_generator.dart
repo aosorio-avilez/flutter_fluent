@@ -6,7 +6,7 @@ import 'package:fluent_cms_api/src/registry/sdui_module.dart';
 /// Master Schema v1.0.
 class CmsJsonSchemaGenerator {
   /// Creates a [CmsJsonSchemaGenerator].
-  const CmsJsonSchemaGenerator();
+  const new();
 
   /// Official JSON Schema Draft 2020-12 URI.
   static const String draft202012Uri =
@@ -110,18 +110,9 @@ class CmsJsonSchemaGenerator {
           'type': 'string',
           'default': '1.0.0',
         },
-        'pageId': <String, dynamic>{
-          'type': 'string',
-          'minLength': 1,
-        },
-        'cacheTtlSeconds': <String, dynamic>{
-          'type': 'integer',
-          'minimum': 0,
-        },
-        'refreshable': <String, dynamic>{
-          'type': 'boolean',
-          'default': false,
-        },
+        'pageId': <String, dynamic>{'type': 'string', 'minLength': 1},
+        'cacheTtlSeconds': <String, dynamic>{'type': 'integer', 'minimum': 0},
+        'refreshable': <String, dynamic>{'type': 'boolean', 'default': false},
         'preserveStateOnRefresh': <String, dynamic>{
           'type': 'boolean',
           'default': true,
@@ -136,9 +127,7 @@ class CmsJsonSchemaGenerator {
             r'$ref': r'#/$defs/AsyncSource',
           },
         },
-        'layout': <String, dynamic>{
-          r'$ref': r'#/$defs/ResponsiveLayoutConfig',
-        },
+        'layout': <String, dynamic>{r'$ref': r'#/$defs/ResponsiveLayoutConfig'},
         'zones': <String, dynamic>{
           'type': 'object',
           'additionalProperties': <String, dynamic>{
@@ -338,10 +327,7 @@ class CmsJsonSchemaGenerator {
           'required': <String>['endpoint'],
           'properties': <String, dynamic>{
             'endpoint': <String, dynamic>{'type': 'string'},
-            'pageParam': <String, dynamic>{
-              'type': 'string',
-              'default': 'page',
-            },
+            'pageParam': <String, dynamic>{'type': 'string', 'default': 'page'},
             'pageSize': <String, dynamic>{
               'type': 'integer',
               'minimum': 1,

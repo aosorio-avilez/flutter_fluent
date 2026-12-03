@@ -5,16 +5,18 @@ resolution: workspace
 repository: https://github.com/aosorio-avilez/flutter_fluent/tree/main/packages/fluent_environment/fluent_environment
 
 environment:
-  sdk: '^3.9.2'
+  sdk: '^3.14.0'
+  flutter: '>=3.50.0'
 
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.12.0
   fluent_sdk: ^0.8.1
   fluent_environment_api: ^0.7.1
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  very_good_analysis: ^10.0.0
+  very_good_analysis: ^11.0.0
   mocktail: ^1.0.3

@@ -32,13 +32,10 @@ enum CmsBreakpoint {
 @immutable
 class ColumnSpanConfig extends Equatable {
   /// Creates a [ColumnSpanConfig].
-  const ColumnSpanConfig({
-    required this.span,
-    required this.zones,
-  });
+  const new({required this.span, required this.zones});
 
   /// Deserializes a [ColumnSpanConfig] from a JSON map.
-  factory ColumnSpanConfig.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     final rawSpan = (json['span'] as num?)?.toInt() ?? 12;
     final clampedSpan = rawSpan < 1 ? 1 : (rawSpan > 12 ? 12 : rawSpan);
 
@@ -53,10 +50,7 @@ class ColumnSpanConfig extends Equatable {
       }
     }
 
-    return ColumnSpanConfig(
-      span: clampedSpan,
-      zones: parsedZones,
-    );
+    return ColumnSpanConfig(span: clampedSpan, zones: parsedZones);
   }
 
   /// Column span between 1 and 12.
@@ -67,17 +61,11 @@ class ColumnSpanConfig extends Equatable {
 
   /// Serializes this [ColumnSpanConfig] to a JSON map.
   Map<String, dynamic> toJson() {
-    return <String, dynamic>{
-      'span': span,
-      'zones': zones,
-    };
+    return <String, dynamic>{'span': span, 'zones': zones};
   }
 
   /// Returns a copy of this [ColumnSpanConfig] with the given fields replaced.
-  ColumnSpanConfig copyWith({
-    int? span,
-    List<String>? zones,
-  }) {
+  ColumnSpanConfig copyWith({int? span, List<String>? zones}) {
     return ColumnSpanConfig(
       span: span ?? this.span,
       zones: zones ?? this.zones,
@@ -92,14 +80,10 @@ class ColumnSpanConfig extends Equatable {
 @immutable
 class BreakpointLayout extends Equatable {
   /// Creates a [BreakpointLayout].
-  const BreakpointLayout({
-    this.type = 'single_column',
-    this.zonesOrder,
-    this.columns,
-  });
+  const new({this.type = 'single_column', this.zonesOrder, this.columns});
 
   /// Deserializes a [BreakpointLayout] from a JSON map.
-  factory BreakpointLayout.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     List<String>? parsedZonesOrder;
     final rawZonesOrder = json['zonesOrder'];
     if (rawZonesOrder is List) {
@@ -190,14 +174,10 @@ class BreakpointLayout extends Equatable {
 @immutable
 class ResponsiveLayoutConfig extends Equatable {
   /// Creates a [ResponsiveLayoutConfig].
-  const ResponsiveLayoutConfig({
-    required this.mobile,
-    this.tablet,
-    this.desktop,
-  });
+  const new({required this.mobile, this.tablet, this.desktop});
 
   /// Deserializes a [ResponsiveLayoutConfig] from a JSON map.
-  factory ResponsiveLayoutConfig.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     final rawMobile = json['mobile'];
     final mobileLayout = rawMobile is Map<String, dynamic>
         ? BreakpointLayout.fromJson(rawMobile)

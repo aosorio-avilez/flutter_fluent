@@ -4,10 +4,7 @@ import 'package:fluent_networking_api/fluent_networking_api.dart';
 /// Interceptor that retries a failed request based on the [RetryConfig].
 class NetworkingRetryInterceptor extends Interceptor {
   /// Creates a [NetworkingRetryInterceptor].
-  NetworkingRetryInterceptor({
-    required this.dio,
-    this.globalRetryConfig,
-  });
+  new({required this.dio, this.globalRetryConfig});
 
   /// The [Dio] instance used to re-issue the request.
   final Dio dio;
@@ -22,13 +19,7 @@ class NetworkingRetryInterceptor extends Interceptor {
   /// Key used to store the current retry count in [RequestOptions.extra].
   static const _extraRetryCount = 'retry_count';
 
-  static const _idempotentMethods = {
-    'GET',
-    'HEAD',
-    'PUT',
-    'DELETE',
-    'OPTIONS',
-  };
+  static const _idempotentMethods = {'GET', 'HEAD', 'PUT', 'DELETE', 'OPTIONS'};
 
   @override
   Future<void> onError(

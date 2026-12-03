@@ -1,6 +1,6 @@
 import 'package:fluent_localization/fluent_localization.dart';
 import 'package:fluent_localization_example/localization_keys.g.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() async {
   await Fluent.build([LocalizationModule()]);

@@ -5,15 +5,17 @@ resolution: workspace
 repository: https://github.com/aosorio-avilez/flutter_fluent/tree/main/packages/fluent_cms/fluent_cms_api
 
 environment:
-  sdk: '^3.9.2'
+  sdk: '^3.14.0'
+  flutter: '>=3.50.0'
 
 dependencies:
   equatable: '>=2.0.5 <4.0.0'
   flutter:
     sdk: flutter
+  material_ui: ^1.12.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   mocktail: ^1.0.3
-  very_good_analysis: ^10.0.0
+  very_good_analysis: ^11.0.0

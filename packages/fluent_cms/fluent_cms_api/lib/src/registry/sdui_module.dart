@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 /// Contract for a semantic business module registered in `fluent_cms`.
 abstract class SduiModule {
   /// Creates an [SduiModule].
-  const SduiModule();
+  const new();
 
   /// Unique type identifier matched against `ModuleNode.type`.
   String get type;

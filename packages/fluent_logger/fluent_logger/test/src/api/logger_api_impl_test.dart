@@ -5,7 +5,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:test/test.dart';
 
 // Mock directo de la librería externa
-class MockLoggy extends Mock implements Loggy {}
+class MockLoggy extends Mock implements Loggy;
 
 void main() {
   late MockLoggy mockLoggy;
@@ -28,9 +28,8 @@ void main() {
     verify(() => mockLoggy.log(LogLevel.error, 'error message')).called(1);
 
     loggerApi.logError('error with stack', stackTrace: stack);
-    verify(
-      () => mockLoggy.log(LogLevel.error, 'error with stack', null, stack),
-    ).called(1);
+    verify(() => mockLoggy.log(LogLevel.error, 'error with stack', null, stack))
+        .called(1);
   });
 
   test('verify logInfo delegation', () {

@@ -1,6 +1,6 @@
 import 'package:fluent_networking/fluent_networking.dart';
 import 'package:fluent_networking_example/app_config.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

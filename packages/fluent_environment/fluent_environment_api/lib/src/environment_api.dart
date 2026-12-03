@@ -1,7 +1,7 @@
 import 'package:fluent_environment_api/src/environment.dart';
 import 'package:fluent_environment_api/src/environment_action.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 /// Interface defined to use the fluent environment functionalities
 abstract class EnvironmentApi {

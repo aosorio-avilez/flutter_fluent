@@ -7,14 +7,14 @@ import 'package:flutter/foundation.dart';
 @immutable
 class PaginationConfig extends Equatable {
   /// Creates a [PaginationConfig].
-  const PaginationConfig({
+  const new({
     required this.endpoint,
     this.pageParam = 'page',
     this.pageSize = 20,
   });
 
   /// Deserializes a [PaginationConfig] from a JSON map.
-  factory PaginationConfig.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     return PaginationConfig(
       endpoint: json['endpoint'] as String? ?? '',
       pageParam: json['pageParam'] as String? ?? 'page',
@@ -61,7 +61,7 @@ class PaginationConfig extends Equatable {
 @immutable
 class RepeaterConfig extends Equatable {
   /// Creates a [RepeaterConfig].
-  const RepeaterConfig({
+  const new({
     required this.itemsDataPath,
     required this.itemTemplate,
     this.layoutMode = 'list',
@@ -70,7 +70,7 @@ class RepeaterConfig extends Equatable {
   });
 
   /// Deserializes a [RepeaterConfig] from a `cms_repeater` `props` map.
-  factory RepeaterConfig.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     PaginationConfig? parsedPagination;
     final rawPagination = json['pagination'];
     if (rawPagination is Map<String, dynamic>) {
@@ -114,10 +114,7 @@ class RepeaterConfig extends Equatable {
   bool get isGrid => layoutMode == 'grid';
 
   /// Resolves the cross-axis column count for [breakpoint].
-  int resolveCrossAxisCount(
-    CmsBreakpoint breakpoint, {
-    int defaultCount = 1,
-  }) {
+  int resolveCrossAxisCount(CmsBreakpoint breakpoint, {int defaultCount = 1}) {
     final raw = crossAxisCount;
     if (raw is num) {
       final count = raw.toInt();

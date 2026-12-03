@@ -3,7 +3,7 @@ import 'package:equatable/equatable.dart';
 /// Configuration for caching a networking request.
 class CacheConfig extends Equatable {
   /// Creates a [CacheConfig].
-  const CacheConfig({
+  const new({
     this.duration = const Duration(minutes: 5),
     this.forceRefresh = false,
     this.key,

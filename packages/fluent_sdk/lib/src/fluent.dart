@@ -9,7 +9,7 @@ import 'package:get_it/get_it.dart';
 /// Acts as a centralized Service Locator and Module Orchestrator.
 class Fluent {
   // Ocultamos el constructor para evitar instancias
-  Fluent._();
+  new _();
 
   static final List<FluentModule> _modules = [];
 

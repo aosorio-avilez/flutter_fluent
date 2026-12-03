@@ -13,10 +13,7 @@ import 'package:fluent_networking_api/fluent_networking_api.dart';
 import 'package:flutter/foundation.dart';
 
 class _CachedPageEntry {
-  const _CachedPageEntry({
-    required this.page,
-    required this.cachedAt,
-  });
+  const new({required this.page, required this.cachedAt});
 
   final CmsPage page;
   final DateTime cachedAt;
@@ -31,7 +28,7 @@ class _CachedPageEntry {
 /// Concrete implementation of [CmsApi].
 class CmsApiImpl implements CmsApi {
   /// Creates a [CmsApiImpl].
-  CmsApiImpl({
+  new({
     this.config = const CmsConfig(),
     this.parser = const HybridCmsJsonParser(),
     LoggerApi? logger,
@@ -109,9 +106,7 @@ class CmsApiImpl implements CmsApi {
   AsyncDataSource get asyncDataSource => _asyncDataSource;
 
   /// Creates a page-scoped [AsyncDataSourceManager] for [sources].
-  AsyncDataSourceManager createAsyncManager(
-    Map<String, AsyncSource>? sources,
-  ) {
+  AsyncDataSourceManager createAsyncManager(Map<String, AsyncSource>? sources) {
     return AsyncDataSourceManager(
       dataSource: _asyncDataSource,
       sources: sources,

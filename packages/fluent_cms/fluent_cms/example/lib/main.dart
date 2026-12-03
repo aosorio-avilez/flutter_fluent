@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:fluent_cms/fluent_cms.dart';
 import 'package:fluent_environment/fluent_environment.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class DevEnvironment extends Environment {
   @override
@@ -247,9 +247,8 @@ class SearchStatusBannerModule extends SduiModule {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
-        color: Theme.of(
-          context,
-        ).colorScheme.primaryContainer.withValues(alpha: 0.35),
+        color: Theme.of(context).colorScheme.primaryContainer
+            .withValues(alpha: 0.35),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
@@ -842,10 +841,8 @@ class _CmsExampleAppState extends State<CmsExampleApp> {
             'type': 'loyalty_banner',
             'props': {
               'greeting': 'Hola, {{data.user.firstName}}',
-              'savingsText':
-                  'Ahorro acumulado: {{data.membership.savings | currency:MXN}}',
-              'walletText':
-                  'Cashback disponible: {{async.wallet.balance | currency:MXN}}',
+              'savingsText': 'Ahorro acumulado: {{data.membership.savings | currency:MXN}}',
+              'walletText': 'Cashback disponible: {{async.wallet.balance | currency:MXN}}',
               'cardColor': {'light': '#1A365D', 'dark': '#1A202C'},
             },
             'actions': {
@@ -939,8 +936,7 @@ class _CmsExampleAppState extends State<CmsExampleApp> {
             'type': 'cart_modal',
             'props': {
               'header': '🛒 Resumen de tu Carrito',
-              'countText':
-                  'Total de productos agregados: {{state.cartCount | default:0}}',
+              'countText': 'Total de productos agregados: {{state.cartCount | default:0}}',
             },
             'actions': {
               'onClearCart': {
@@ -964,12 +960,10 @@ class _CmsExampleAppState extends State<CmsExampleApp> {
     return MaterialApp(
       title: 'Fluent CMS Omnichannel Demo',
       themeMode: _themeMode,
-      theme: ThemeData.light(
-        useMaterial3: true,
-      ).copyWith(splashFactory: InkRipple.splashFactory),
-      darkTheme: ThemeData.dark(
-        useMaterial3: true,
-      ).copyWith(splashFactory: InkRipple.splashFactory),
+      theme: ThemeData.light(useMaterial3: true)
+          .copyWith(splashFactory: InkRipple.splashFactory),
+      darkTheme: ThemeData.dark(useMaterial3: true)
+          .copyWith(splashFactory: InkRipple.splashFactory),
       navigatorKey: navigatorKey,
       builder: (context, child) => EnvironmentBanner(
         enableInspector: true,

@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockLoggerApi extends Mock implements LoggerApi {}
+class MockLoggerApi extends Mock implements LoggerApi;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -156,7 +156,7 @@ void main() {
 /// Un AssetBundle falso que sirve datos desde un Map en memoria.
 /// Esto elimina la necesidad de usar 'testWidgets' o 'BinaryMessenger'.
 class FakeAssetBundle extends AssetBundle {
-  FakeAssetBundle(this.data);
+  new(this.data);
   final Map<String, String> data;
 
   @override

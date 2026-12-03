@@ -16,10 +16,7 @@ void main() {
           'rollbackOnError': true,
         },
         'analytics': {'event': 'fav_clicked'},
-        'onSuccess': {
-          'actionType': 'scroll_to',
-          'target': 'top_banner',
-        },
+        'onSuccess': {'actionType': 'scroll_to', 'target': 'top_banner'},
         'onError': {
           'actionType': 'analytics_only',
           'analytics': {'event': 'fav_failed'},
@@ -68,10 +65,7 @@ void main() {
           'pageParam': 'p',
           'pageSize': 15,
         },
-        'itemTemplate': {
-          'id': 'prod_{{item.sku}}',
-          'type': 'product_card',
-        },
+        'itemTemplate': {'id': 'prod_{{item.sku}}', 'type': 'product_card'},
       });
 
       expect(repeater.isGrid, isTrue);

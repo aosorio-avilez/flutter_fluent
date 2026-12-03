@@ -11,13 +11,12 @@ import 'package:fluent_logger_api/fluent_logger_api.dart';
 /// [LoggerApi] for output.
 class NetworkingLogInterceptor extends Interceptor {
   /// Creates a [NetworkingLogInterceptor].
-  NetworkingLogInterceptor({
-    required LoggerApi? logger,
+  new({
+    required this._logger,
     Set<String>? sensitiveHeaders,
     Set<String>? sensitiveBodyKeys,
     Set<String>? sensitiveQueryParams,
-  }) : _logger = logger,
-       _sensitiveHeaders = {
+  }) : _sensitiveHeaders = {
          ..._defaultSensitiveHeaders,
          if (sensitiveHeaders != null)
            ...sensitiveHeaders.map((e) => e.toLowerCase()),
@@ -390,10 +389,7 @@ class NetworkingLogInterceptor extends Interceptor {
     try {
       if (data is String) {
         final decoded = json.decode(data);
-        final sanitized = _sanitizeBodyStatic(
-          decoded,
-          sensitiveBodyKeys,
-        );
+        final sanitized = _sanitizeBodyStatic(decoded, sensitiveBodyKeys);
         return _encoder.convert(sanitized);
       }
       final sanitized = _sanitizeBodyStatic(data, sensitiveBodyKeys);
@@ -414,9 +410,7 @@ class NetworkingLogInterceptor extends Interceptor {
       final isSensitive = _sensitiveQueryParams.contains(key.toLowerCase());
 
       if (isSensitive) {
-        queryParameters ??= Map<String, List<String>>.of(
-          queryParametersAll,
-        );
+        queryParameters ??= Map<String, List<String>>.of(queryParametersAll);
         queryParameters[key] = ['***REDACTED***'];
       }
     }

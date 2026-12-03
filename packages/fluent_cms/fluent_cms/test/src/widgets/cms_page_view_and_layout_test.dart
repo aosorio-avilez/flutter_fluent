@@ -1,11 +1,11 @@
 import 'dart:convert';
 
 import 'package:fluent_cms/fluent_cms.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 class _SimpleCardModule extends SduiModule {
-  const _SimpleCardModule();
+  const new();
 
   @override
   String get type => 'simple_card';
@@ -16,10 +16,7 @@ class _SimpleCardModule extends SduiModule {
     return InkWell(
       key: ValueKey<String>('card_${moduleContext.moduleId}'),
       onTap: () => moduleContext.triggerAction('onTap'),
-      child: SizedBox(
-        height: 120,
-        child: Center(child: Text(label)),
-      ),
+      child: SizedBox(height: 120, child: Center(child: Text(label))),
     );
   }
 }
@@ -70,9 +67,7 @@ void main() {
             <String, dynamic>{
               'id': 'header_mod',
               'type': 'simple_card',
-              'props': <String, dynamic>{
-                'label': 'Hola {{data.user.name}}',
-              },
+              'props': <String, dynamic>{'label': 'Hola {{data.user.name}}'},
               'actions': <String, dynamic>{
                 'onTap': <String, dynamic>{
                   'actionType': 'scroll_to',
@@ -88,9 +83,7 @@ void main() {
             <String, dynamic>{
               'id': 'hero_mod',
               'type': 'simple_card',
-              'props': <String, dynamic>{
-                'label': 'Hero Principal',
-              },
+              'props': <String, dynamic>{'label': 'Hero Principal'},
               'actions': <String, dynamic>{
                 'onTap': <String, dynamic>{
                   'actionType': 'modal_zone',
@@ -143,10 +136,7 @@ void main() {
           config: const CmsConfig(
             hydrate: true,
             enableDebugOverlay: true,
-            initialModules: <SduiModule>[
-              _SimpleCardModule(),
-              RepeaterModule(),
-            ],
+            initialModules: <SduiModule>[_SimpleCardModule(), RepeaterModule()],
           ),
         );
         final controller = CmsPageController();

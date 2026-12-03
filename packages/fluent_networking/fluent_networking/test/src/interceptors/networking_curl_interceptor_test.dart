@@ -5,13 +5,13 @@ import 'package:fluent_sdk/fluent_sdk.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:test/test.dart';
 
-class MockLoggerApi extends Mock implements LoggerApi {}
+class MockLoggerApi extends Mock implements LoggerApi;
 
 class MockRequestInterceptorHandler extends Mock
-    implements RequestInterceptorHandler {}
+    implements RequestInterceptorHandler;
 
 class ThrowingRequestOptions extends RequestOptions {
-  ThrowingRequestOptions() : super(path: 'https://api.example.com');
+  new() : super(path: 'https://api.example.com');
 
   @override
   String get method => throw Exception('Simulated exception');
@@ -42,9 +42,8 @@ void main() {
 
       interceptor.onRequest(options, handler);
 
-      final captured = verify(
-        () => mockLoggerApi.logInfo(captureAny<String>()),
-      ).captured;
+      final captured = verify(() => mockLoggerApi.logInfo(captureAny<String>()))
+          .captured;
       final log = captured.first as String;
 
       expect(log, contains('curl -X GET "https://api.example.com/users"'));
@@ -55,18 +54,14 @@ void main() {
       final options = RequestOptions(
         path: 'https://api.example.com/data',
         method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': '*/*',
-        },
+        headers: {'Content-Type': 'application/json', 'Accept': '*/*'},
       );
       final handler = MockRequestInterceptorHandler();
 
       interceptor.onRequest(options, handler);
 
-      final captured = verify(
-        () => mockLoggerApi.logInfo(captureAny<String>()),
-      ).captured;
+      final captured = verify(() => mockLoggerApi.logInfo(captureAny<String>()))
+          .captured;
       final log = captured.first as String;
 
       expect(log, contains('-H "Content-Type: application/json"'));
@@ -87,9 +82,8 @@ void main() {
 
       interceptor.onRequest(options, handler);
 
-      final captured = verify(
-        () => mockLoggerApi.logInfo(captureAny<String>()),
-      ).captured;
+      final captured = verify(() => mockLoggerApi.logInfo(captureAny<String>()))
+          .captured;
       final log = captured.first as String;
 
       expect(log, contains('-H "Authorization: ***REDACTED***"'));
@@ -107,17 +101,14 @@ void main() {
       final options = RequestOptions(
         path: 'https://api.example.com',
         method: 'GET',
-        headers: {
-          'Custom-Secret-Header': 'my-custom-value',
-        },
+        headers: {'Custom-Secret-Header': 'my-custom-value'},
       );
       final handler = MockRequestInterceptorHandler();
 
       customInterceptor.onRequest(options, handler);
 
-      final captured = verify(
-        () => mockLoggerApi.logInfo(captureAny<String>()),
-      ).captured;
+      final captured = verify(() => mockLoggerApi.logInfo(captureAny<String>()))
+          .captured;
       final log = captured.first as String;
 
       expect(log, contains('-H "Custom-Secret-Header: ***REDACTED***"'));
@@ -126,17 +117,15 @@ void main() {
 
     test('onRequest should sanitize sensitive query parameters', () {
       final options = RequestOptions(
-        path:
-            'https://api.example.com/query?token=secret-token&search=flutter&password=123',
+        path: 'https://api.example.com/query?token=secret-token&search=flutter&password=123',
         method: 'GET',
       );
       final handler = MockRequestInterceptorHandler();
 
       interceptor.onRequest(options, handler);
 
-      final captured = verify(
-        () => mockLoggerApi.logInfo(captureAny<String>()),
-      ).captured;
+      final captured = verify(() => mockLoggerApi.logInfo(captureAny<String>()))
+          .captured;
       final log = captured.first as String;
 
       expect(log, contains('token=%2A%2A%2AREDACTED%2A%2A%2A'));
@@ -150,18 +139,14 @@ void main() {
       final options = RequestOptions(
         path: 'https://api.example.com/login',
         method: 'POST',
-        data: {
-          'username': 'john_doe',
-          'password': 'my-password',
-        },
+        data: {'username': 'john_doe', 'password': 'my-password'},
       );
       final handler = MockRequestInterceptorHandler();
 
       interceptor.onRequest(options, handler);
 
-      final captured = verify(
-        () => mockLoggerApi.logInfo(captureAny<String>()),
-      ).captured;
+      final captured = verify(() => mockLoggerApi.logInfo(captureAny<String>()))
+          .captured;
       final log = captured.first as String;
 
       expect(log, contains('curl -X POST "https://api.example.com/login"'));
@@ -184,9 +169,8 @@ void main() {
 
       interceptor.onRequest(options, handler);
 
-      final captured = verify(
-        () => mockLoggerApi.logInfo(captureAny<String>()),
-      ).captured;
+      final captured = verify(() => mockLoggerApi.logInfo(captureAny<String>()))
+          .captured;
       final log = captured.first as String;
 
       expect(log, contains('curl -X POST "https://api.example.com/login"'));
@@ -214,9 +198,8 @@ void main() {
 
       interceptor.onRequest(options, handler);
 
-      final captured = verify(
-        () => mockLoggerApi.logInfo(captureAny<String>()),
-      ).captured;
+      final captured = verify(() => mockLoggerApi.logInfo(captureAny<String>()))
+          .captured;
       final log = captured.first as String;
 
       expect(log, contains('curl -X POST "https://api.example.com/upload"'));
@@ -236,9 +219,8 @@ void main() {
 
       interceptor.onRequest(options, handler);
 
-      final captured = verify(
-        () => mockLoggerApi.logInfo(captureAny<String>()),
-      ).captured;
+      final captured = verify(() => mockLoggerApi.logInfo(captureAny<String>()))
+          .captured;
       final log = captured.first as String;
 
       expect(log, contains("-d 'plain text data'"));
@@ -272,9 +254,7 @@ void main() {
         data: {
           'user': {
             'email': 'test@example.com',
-            'profile': {
-              'password': 'my-password',
-            },
+            'profile': {'password': 'my-password'},
           },
         },
       );
@@ -282,9 +262,8 @@ void main() {
 
       interceptor.onRequest(options, handler);
 
-      final captured = verify(
-        () => mockLoggerApi.logInfo(captureAny<String>()),
-      ).captured;
+      final captured = verify(() => mockLoggerApi.logInfo(captureAny<String>()))
+          .captured;
       final log = captured.first as String;
 
       expect(log, contains('"email":"***REDACTED***"'));
@@ -306,9 +285,8 @@ void main() {
 
       interceptor.onRequest(options, handler);
 
-      final captured = verify(
-        () => mockLoggerApi.logInfo(captureAny<String>()),
-      ).captured;
+      final captured = verify(() => mockLoggerApi.logInfo(captureAny<String>()))
+          .captured;
       final log = captured.first as String;
 
       expect(log, contains('"email":"***REDACTED***"'));

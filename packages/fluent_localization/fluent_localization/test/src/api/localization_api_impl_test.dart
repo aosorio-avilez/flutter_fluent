@@ -1,13 +1,13 @@
 import 'package:fluent_localization/fluent_localization.dart';
 import 'package:fluent_localization/src/fluent_localization.dart';
 import 'package:fluent_logger_api/fluent_logger_api.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../mocks/fake_assets_bundle.dart';
 
-class MockLoggerApi extends Mock implements LoggerApi {}
+class MockLoggerApi extends Mock implements LoggerApi;
 
 void main() {
   setUpAll(() {
@@ -83,10 +83,7 @@ void main() {
     final api = Fluent.get<LocalizationApi>();
     const customPath = 'custom/assets/languages';
 
-    final delegates = api.getDelegates(
-      [const Locale('es')],
-      path: customPath,
-    );
+    final delegates = api.getDelegates([const Locale('es')], path: customPath);
 
     final delegate = delegates.first as FluentLocalizationDelegate;
     expect(delegate.path, customPath);

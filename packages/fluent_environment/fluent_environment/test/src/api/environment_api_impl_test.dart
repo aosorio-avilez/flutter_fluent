@@ -4,13 +4,13 @@ import 'package:fluent_environment/src/api/environment_api_impl.dart';
 import 'package:fluent_environment/src/registry_extension.dart';
 import 'package:fluent_environment/src/widgets/environment_inspector.dart';
 import 'package:fluent_environment_api/fluent_environment_api.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../mocks/registry_mock.dart';
 
-class MockEnvironment extends Mock implements Environment {}
+class MockEnvironment extends Mock implements Environment;
 
 void main() {
   test('verify environment getter returns the injected instance', () {
@@ -25,11 +25,10 @@ void main() {
     final mockEnv1 = MockEnvironment();
     final mockEnv2 = MockEnvironment();
     final mockRegistry = MockRegistry();
-    final api = EnvironmentApiImpl(
+    final api = EnvironmentApiImpl(mockEnv1, [
       mockEnv1,
-      [mockEnv1, mockEnv2],
-      mockRegistry,
-    );
+      mockEnv2,
+    ], mockRegistry);
 
     expect(api.environment, equals(mockEnv1));
 
@@ -42,11 +41,10 @@ void main() {
     final mockEnv1 = MockEnvironment();
     final mockEnv2 = MockEnvironment();
     final mockRegistry = MockRegistry();
-    final api = EnvironmentApiImpl(
+    final api = EnvironmentApiImpl(mockEnv1, [
       mockEnv1,
-      [mockEnv1, mockEnv2],
-      mockRegistry,
-    );
+      mockEnv2,
+    ], mockRegistry);
     var notified = false;
 
     api.environmentNotifier.addListener(() {
@@ -65,11 +63,7 @@ void main() {
       final mockEnv1 = MockEnvironment();
       final mockEnv2 = MockEnvironment();
       final mockRegistry = MockRegistry();
-      EnvironmentApiImpl(
-          mockEnv1,
-          [mockEnv1, mockEnv2],
-          mockRegistry,
-        )
+      EnvironmentApiImpl(mockEnv1, [mockEnv1, mockEnv2], mockRegistry)
         ..registerResetService<String>()
         ..updateEnvironment(mockEnv2);
 
@@ -89,9 +83,8 @@ void main() {
       when(() => mockEnv.sensitiveKeys).thenReturn({});
 
       final mockRegistry = MockRegistry();
-      when(
-        () => mockRegistry.isRegistered<FluentEnvironmentActions>(),
-      ).thenReturn(false);
+      when(() => mockRegistry.isRegistered<FluentEnvironmentActions>())
+          .thenReturn(false);
       final api = EnvironmentApiImpl(mockEnv, [mockEnv], mockRegistry);
 
       await tester.pumpWidget(
@@ -130,9 +123,8 @@ void main() {
 
     final navigatorKey = GlobalKey<NavigatorState>();
     final mockRegistry = MockRegistry();
-    when(
-      () => mockRegistry.isRegistered<FluentEnvironmentActions>(),
-    ).thenReturn(false);
+    when(() => mockRegistry.isRegistered<FluentEnvironmentActions>())
+        .thenReturn(false);
     final api = EnvironmentApiImpl(mockEnv, [mockEnv], mockRegistry);
 
     await tester.pumpWidget(
@@ -160,10 +152,8 @@ void main() {
   group('Feature Flags', () {
     test('isFeatureEnabled returns value from environment if no override', () {
       final mockEnv = MockEnvironment();
-      when(() => mockEnv.features).thenReturn({
-        'feature1': true,
-        'feature2': false,
-      });
+      when(() => mockEnv.features)
+          .thenReturn({'feature1': true, 'feature2': false});
       final mockRegistry = MockRegistry();
       final api = EnvironmentApiImpl(mockEnv, [mockEnv], mockRegistry);
 
@@ -206,11 +196,10 @@ void main() {
       when(() => mockEnv1.features).thenReturn({'feature1': true});
       when(() => mockEnv2.features).thenReturn({'feature1': true});
       final mockRegistry = MockRegistry();
-      final api = EnvironmentApiImpl(
+      final api = EnvironmentApiImpl(mockEnv1, [
         mockEnv1,
-        [mockEnv1, mockEnv2],
-        mockRegistry,
-      )..setFeatureFlag('feature1', value: false);
+        mockEnv2,
+      ], mockRegistry)..setFeatureFlag('feature1', value: false);
 
       expect(api.isFeatureEnabled('feature1'), isFalse);
 
@@ -224,9 +213,8 @@ void main() {
     test('registerAction adds to internal actions and notifies', () {
       final mockEnv = MockEnvironment();
       final mockRegistry = MockRegistry();
-      when(
-        () => mockRegistry.isRegistered<FluentEnvironmentActions>(),
-      ).thenReturn(false);
+      when(() => mockRegistry.isRegistered<FluentEnvironmentActions>())
+          .thenReturn(false);
       final api = EnvironmentApiImpl(mockEnv, [mockEnv], mockRegistry);
       var notified = false;
       api.environmentNotifier.addListener(() => notified = true);
@@ -245,12 +233,10 @@ void main() {
         label: 'Registry',
         onTap: (_) {},
       );
-      when(
-        () => mockRegistry.isRegistered<FluentEnvironmentActions>(),
-      ).thenReturn(true);
-      when(
-        () => mockRegistry.get<FluentEnvironmentActions>(),
-      ).thenReturn([registryAction]);
+      when(() => mockRegistry.isRegistered<FluentEnvironmentActions>())
+          .thenReturn(true);
+      when(() => mockRegistry.get<FluentEnvironmentActions>())
+          .thenReturn([registryAction]);
 
       final api = EnvironmentApiImpl(mockEnv, [mockEnv], mockRegistry);
       final internalAction = EnvironmentAction(

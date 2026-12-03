@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 class NavigationApiImpl extends NavigationApi {
-  NavigationApiImpl(this._router, this._navigatorKey, this._observer) {
+  new(this._router, this._navigatorKey, this._observer) {
     _router.routerDelegate.addListener(_onRouterChanged);
   }
 
@@ -72,9 +72,7 @@ class NavigationApiImpl extends NavigationApi {
     );
   }
 
-  Map<String, dynamic> _normalizeQueryParams(
-    Map<String, dynamic> queryParams,
-  ) {
+  Map<String, dynamic> _normalizeQueryParams(Map<String, dynamic> queryParams) {
     if (queryParams.isEmpty) return queryParams;
     return <String, dynamic>{
       for (final entry in queryParams.entries)

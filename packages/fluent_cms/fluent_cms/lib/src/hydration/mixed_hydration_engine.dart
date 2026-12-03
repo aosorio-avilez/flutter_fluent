@@ -9,12 +9,11 @@ import 'package:flutter/widgets.dart';
 /// [ConditionEvaluator].
 class MixedHydrationEngine implements HydrationEngine {
   /// Creates a [MixedHydrationEngine].
-  MixedHydrationEngine({
-    PipeTransformerRegistry? pipeRegistry,
-  }) : pipeRegistry = pipeRegistry ?? PipeTransformerRegistry(),
-       resolver = SinglePassExpressionResolver(
-         pipeRegistry: pipeRegistry ?? PipeTransformerRegistry(),
-       );
+  new({PipeTransformerRegistry? pipeRegistry})
+    : pipeRegistry = pipeRegistry ?? PipeTransformerRegistry(),
+      resolver = SinglePassExpressionResolver(
+        pipeRegistry: pipeRegistry ?? PipeTransformerRegistry(),
+      );
 
   /// Registry of pipe transformers (`currency`, `number`, `date`, etc.).
   final PipeTransformerRegistry pipeRegistry;
@@ -22,9 +21,7 @@ class MixedHydrationEngine implements HydrationEngine {
   /// Single-pass `{{...}}` expression resolver.
   final SinglePassExpressionResolver resolver;
 
-  static final RegExp _stateKeyRegExp = RegExp(
-    r'state\.([a-zA-Z0-9_]+)',
-  );
+  static final RegExp _stateKeyRegExp = RegExp(r'state\.([a-zA-Z0-9_]+)');
 
   @override
   String resolveString(

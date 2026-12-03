@@ -5,7 +5,7 @@ import 'package:fluent_environment/src/api/environment_api_impl.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockEnvironment extends Mock implements Environment {}
+class MockEnvironment extends Mock implements Environment;
 
 void main() {
   test('environment module should register dependencies correctly', () async {
@@ -56,10 +56,7 @@ void main() {
       final env2 = MockEnvironment();
 
       await Fluent.build([
-        EnvironmentModule(
-          environment: env1,
-          availableEnvironments: [env2],
-        ),
+        EnvironmentModule(environment: env1, availableEnvironments: [env2]),
       ]);
       addTearDown(Fluent.reset);
 
@@ -90,7 +87,7 @@ void main() {
 }
 
 class TestEnvironment extends Environment {
-  const TestEnvironment();
+  const new();
 
   @override
   String get name => 'Test';

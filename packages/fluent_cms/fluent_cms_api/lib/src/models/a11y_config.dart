@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 @immutable
 class A11yConfig extends Equatable {
   /// Creates an [A11yConfig].
-  const A11yConfig({
+  const new({
     this.label,
     this.hint,
     this.isButton = false,
@@ -14,7 +14,7 @@ class A11yConfig extends Equatable {
   });
 
   /// Deserializes an [A11yConfig] from a JSON map.
-  factory A11yConfig.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     return A11yConfig(
       label: json['label'] as String?,
       hint: json['hint'] as String?,

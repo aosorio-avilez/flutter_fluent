@@ -173,10 +173,7 @@ void main() {
       const action = ActionNode(
         actionType: 'custom_command',
         target: 'fail_fav',
-        optimisticState: OptimisticMutation(
-          key: 'isFavorite',
-          value: true,
-        ),
+        optimisticState: OptimisticMutation(key: 'isFavorite', value: true),
         onError: ActionNode(
           actionType: 'custom_command',
           target: 'notify_error',
@@ -196,131 +193,123 @@ void main() {
       engine.dispose();
     });
 
-    test(
-      'dispatches navigation, external_url, scroll_to, modal_zone, and '
-      'state_mutation',
-      () async {
-        String? navigatedTo;
-        Uri? openedUrl;
-        String? scrolledTo;
-        String? modalZone;
-        final observedEvents = <CmsActionEvent>[];
+    test('dispatches navigation, external_url, scroll_to, modal_zone, and '
+        'state_mutation', () async {
+      String? navigatedTo;
+      Uri? openedUrl;
+      String? scrolledTo;
+      String? modalZone;
+      final observedEvents = <CmsActionEvent>[];
 
-        final engine = CmsActionEngine(
-          pageId: 'home',
-          pageStore: store,
-          logger: logger,
-          config: const CmsConfig(
-            allowedHosts: {'trusted.fluent.mx'},
+      final engine = CmsActionEngine(
+        pageId: 'home',
+        pageStore: store,
+        logger: logger,
+        config: const CmsConfig(allowedHosts: {'trusted.fluent.mx'}),
+        onNavigate: (target, payload) async {
+          navigatedTo = target;
+          return true;
+        },
+        onExternalUrl: (uri, payload) async {
+          openedUrl = uri;
+          return true;
+        },
+        onScrollToModule: (target, payload) async {
+          scrolledTo = target;
+          return true;
+        },
+        onShowModalZone: (target, payload) async {
+          modalZone = target;
+          return true;
+        },
+      )..addObserver(observedEvents.add);
+
+      expect(
+        await engine.execute(
+          moduleId: 'm1',
+          trigger: 'onTap',
+          action: const ActionNode(
+            actionType: 'navigation',
+            target: '/wallet',
+            onSuccess: ActionNode(actionType: 'scroll_to', target: 'terms_mod'),
           ),
-          onNavigate: (target, payload) async {
-            navigatedTo = target;
-            return true;
-          },
-          onExternalUrl: (uri, payload) async {
-            openedUrl = uri;
-            return true;
-          },
-          onScrollToModule: (target, payload) async {
-            scrolledTo = target;
-            return true;
-          },
-          onShowModalZone: (target, payload) async {
-            modalZone = target;
-            return true;
-          },
-        )..addObserver(observedEvents.add);
+        ),
+        isTrue,
+      );
+      expect(navigatedTo, '/wallet');
+      expect(scrolledTo, 'terms_mod');
 
-        expect(
-          await engine.execute(
-            moduleId: 'm1',
-            trigger: 'onTap',
-            action: const ActionNode(
-              actionType: 'navigation',
-              target: '/wallet',
-              onSuccess: ActionNode(
-                actionType: 'scroll_to',
-                target: 'terms_mod',
-              ),
-            ),
+      expect(
+        await engine.execute(
+          moduleId: 'm1',
+          trigger: 'onTap',
+          action: const ActionNode(
+            actionType: 'external_url',
+            target: 'https://trusted.fluent.mx/promo',
           ),
-          isTrue,
-        );
-        expect(navigatedTo, '/wallet');
-        expect(scrolledTo, 'terms_mod');
+        ),
+        isTrue,
+      );
+      expect(openedUrl?.host, 'trusted.fluent.mx');
 
-        expect(
-          await engine.execute(
-            moduleId: 'm1',
-            trigger: 'onTap',
-            action: const ActionNode(
-              actionType: 'external_url',
-              target: 'https://trusted.fluent.mx/promo',
-            ),
+      // Blocked untrusted external URL
+      expect(
+        await engine.execute(
+          moduleId: 'm1',
+          trigger: 'onTap',
+          action: const ActionNode(
+            actionType: 'external_url',
+            target: 'javascript:alert(1)',
           ),
-          isTrue,
-        );
-        expect(openedUrl?.host, 'trusted.fluent.mx');
+        ),
+        isFalse,
+      );
+      verify(() => logger.logWarning(any<dynamic>())).called(1);
 
-        // Blocked untrusted external URL
-        expect(
-          await engine.execute(
-            moduleId: 'm1',
-            trigger: 'onTap',
-            action: const ActionNode(
-              actionType: 'external_url',
-              target: 'javascript:alert(1)',
-            ),
+      expect(
+        await engine.execute(
+          moduleId: 'm1',
+          trigger: 'onTap',
+          action: const ActionNode(
+            actionType: 'modal_zone',
+            target: 'checkout_modal',
           ),
-          isFalse,
-        );
-        verify(() => logger.logWarning(any<dynamic>())).called(1);
+        ),
+        isTrue,
+      );
+      expect(modalZone, 'checkout_modal');
 
-        expect(
-          await engine.execute(
-            moduleId: 'm1',
-            trigger: 'onTap',
-            action: const ActionNode(
-              actionType: 'modal_zone',
-              target: 'checkout_modal',
-            ),
+      expect(
+        await engine.execute(
+          moduleId: 'm1',
+          trigger: 'onTap',
+          action: const ActionNode(
+            actionType: 'state_mutation',
+            target: 'selectedTab',
+            payload: {'value': 'offers'},
           ),
-          isTrue,
-        );
-        expect(modalZone, 'checkout_modal');
+        ),
+        isTrue,
+      );
+      expect(store.getValue<String>('selectedTab'), 'offers');
 
-        expect(
-          await engine.execute(
-            moduleId: 'm1',
-            trigger: 'onTap',
-            action: const ActionNode(
-              actionType: 'state_mutation',
-              target: 'selectedTab',
-              payload: {'value': 'offers'},
-            ),
+      expect(
+        await engine.execute(
+          moduleId: 'm1',
+          trigger: 'onImpression',
+          action: const ActionNode(
+            actionType: 'analytics_only',
+            analytics: {'event': 'viewed'},
           ),
-          isTrue,
-        );
-        expect(store.getValue<String>('selectedTab'), 'offers');
+        ),
+        isTrue,
+      );
+      expect(observedEvents, isNotEmpty);
 
-        expect(
-          await engine.execute(
-            moduleId: 'm1',
-            trigger: 'onImpression',
-            action: const ActionNode(
-              actionType: 'analytics_only',
-              analytics: {'event': 'viewed'},
-            ),
-          ),
-          isTrue,
-        );
-        expect(observedEvents, isNotEmpty);
-
-        engine
-          ..removeObserver(observedEvents.add)
-          ..dispose();
-        expect(engine.isDisposed, isTrue);
-      },
-    );
+      engine
+        ..removeObserver(observedEvents.add)
+        ..dispose();
+      expect(engine.isDisposed, isTrue);
+    });
   });
 }

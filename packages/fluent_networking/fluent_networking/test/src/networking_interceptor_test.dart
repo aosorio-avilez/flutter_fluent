@@ -2,7 +2,7 @@ import 'package:fluent_networking/fluent_networking.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:test/test.dart';
 
-class MockRequestHandler extends Mock implements RequestInterceptorHandler {}
+class MockRequestHandler extends Mock implements RequestInterceptorHandler;
 
 void main() {
   test('verify rest api interceptor', () async {

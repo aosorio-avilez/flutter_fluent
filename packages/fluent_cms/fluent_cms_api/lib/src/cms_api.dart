@@ -7,17 +7,16 @@ import 'package:flutter/foundation.dart';
 
 /// Callback signature for custom commands (`actionType: 'custom_command'`).
 /// Returns `true` on success, or `false` to trigger rollback/onError.
-typedef CmsCommandHandler =
-    Future<bool> Function(
-      String target,
-      Map<String, dynamic>? payload,
-    );
+typedef CmsCommandHandler = Future<bool> Function(
+  String target,
+  Map<String, dynamic>? payload,
+);
 
 /// Telemetry and diagnostics event emitted when an [ActionNode] is triggered.
 @immutable
 class CmsActionEvent extends Equatable {
   /// Creates a [CmsActionEvent].
-  const CmsActionEvent({
+  const new({
     required this.pageId,
     required this.moduleId,
     required this.trigger,
@@ -62,7 +61,7 @@ typedef CmsActionObserver = void Function(CmsActionEvent event);
 /// Primary public contract registered in `Fluent.get<CmsApi>()`.
 abstract class CmsApi {
   /// Creates a [CmsApi].
-  const CmsApi();
+  const new();
 
   /// Registers a semantic [SduiModule] in the CMS module registry.
   void registerModule(SduiModule module);

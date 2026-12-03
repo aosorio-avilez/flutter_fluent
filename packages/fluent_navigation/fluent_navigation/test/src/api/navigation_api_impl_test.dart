@@ -1,6 +1,6 @@
 import 'package:fluent_navigation/fluent_navigation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   setUp(() async {
@@ -208,9 +208,7 @@ Future<void> pumpAppRouter(WidgetTester tester) async {
 
   await tester.pumpWidget(
     MaterialApp.router(
-      theme: ThemeData(
-        splashFactory: NoSplash.splashFactory,
-      ),
+      theme: ThemeData(splashFactory: NoSplash.splashFactory),
       routerConfig: router,
     ),
   );
@@ -242,9 +240,7 @@ void mockRoutes() {
 
                   if (result ?? false) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Hello from first page'),
-                      ),
+                      const SnackBar(content: Text('Hello from first page')),
                     );
                   }
                 },

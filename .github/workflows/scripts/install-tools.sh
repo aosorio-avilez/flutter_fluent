@@ -4,7 +4,7 @@
 flutter config --no-analytics
 
 # Melos
-flutter pub global activate melos 7.4.0
+flutter pub global activate melos 8.5.0
 
 # Cover
 flutter pub global activate cover

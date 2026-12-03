@@ -5,7 +5,7 @@ import 'package:fluent_networking/src/networking_api_impl.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:test/test.dart';
 
-class MockNetworkingConfig extends Mock implements NetworkingConfig {}
+class MockNetworkingConfig extends Mock implements NetworkingConfig;
 
 void main() {
   test('verify networking module builds correctly', () async {

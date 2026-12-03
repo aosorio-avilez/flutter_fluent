@@ -1,21 +1,19 @@
 import 'package:fluent_cms/fluent_cms.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../mocks/cms_mocks.dart';
 
 class _ConstrainedModule extends SduiModule {
-  const _ConstrainedModule();
+  const new();
 
   @override
   String get type => 'desktop_only_banner';
 
   @override
-  ZoneConstraints get constraints => const ZoneConstraints(
-    minWidth: 600,
-    allowInPinnedZone: false,
-  );
+  ZoneConstraints get constraints =>
+      const ZoneConstraints(minWidth: 600, allowInPinnedZone: false);
 
   @override
   Widget build(BuildContext context, CmsModuleContext moduleContext) {
@@ -41,10 +39,7 @@ void main() {
       expect(registry.registeredModules.length, 1);
 
       const node = ModuleNode(id: 'b1', type: 'desktop_only_banner');
-      final resolution = registry.resolveForZone(
-        node,
-        availableWidth: 800,
-      );
+      final resolution = registry.resolveForZone(node, availableWidth: 800);
 
       expect(resolution.isValid, isTrue);
       expect(resolution.module?.type, 'desktop_only_banner');
@@ -74,37 +69,34 @@ void main() {
       verify(() => logger.logWarning(any<dynamic>())).called(1);
     });
 
-    testWidgets(
-      'FallbackModuleWidget collapses when showDiagnostics is false '
-      'and shows card when true',
-      (tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: Scaffold(
-              body: FallbackModuleWidget(
-                moduleId: 'm1',
-                moduleType: 'missing',
-                reason: 'Not registered',
-              ),
+    testWidgets('FallbackModuleWidget collapses when showDiagnostics is false '
+        'and shows card when true', (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: FallbackModuleWidget(
+              moduleId: 'm1',
+              moduleType: 'missing',
+              reason: 'Not registered',
             ),
           ),
-        );
-        expect(find.textContaining('[CMS Fallback]'), findsNothing);
+        ),
+      );
+      expect(find.textContaining('[CMS Fallback]'), findsNothing);
 
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: Scaffold(
-              body: FallbackModuleWidget(
-                moduleId: 'm1',
-                moduleType: 'missing',
-                reason: 'Not registered',
-                showDiagnostics: true,
-              ),
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: FallbackModuleWidget(
+              moduleId: 'm1',
+              moduleType: 'missing',
+              reason: 'Not registered',
+              showDiagnostics: true,
             ),
           ),
-        );
-        expect(find.textContaining('[CMS Fallback]'), findsOneWidget);
-      },
-    );
+        ),
+      );
+      expect(find.textContaining('[CMS Fallback]'), findsOneWidget);
+    });
   });
 }

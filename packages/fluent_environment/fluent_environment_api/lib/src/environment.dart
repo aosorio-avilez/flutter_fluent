@@ -1,11 +1,11 @@
 import 'package:fluent_environment_api/src/environment_type.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 /// Abstract definition of an Application Environment.
 /// Clients must extend this class to provide specific configuration values.
 @immutable
 abstract class Environment {
-  const Environment();
+  const new();
 
   /// The primary color associated with this environment (e.g., Red for Dev).
   Color get color;
