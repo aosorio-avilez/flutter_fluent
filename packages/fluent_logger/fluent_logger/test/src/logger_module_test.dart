@@ -1,9 +1,6 @@
-import 'package:fluent_logger_api/fluent_logger_api.dart';
-import 'package:fluent_sdk/fluent_sdk.dart';
+import 'package:flutter_fluent_logger/flutter_fluent_logger.dart';
 import 'package:flutter_fluent_logger/src/api/logger_api_impl.dart';
 import 'package:flutter_fluent_logger/src/api/no_op_logger_api_impl.dart';
-import 'package:flutter_fluent_logger/src/logger_config.dart';
-import 'package:flutter_fluent_logger/src/logger_module.dart';
 import 'package:loggy/loggy.dart';
 import 'package:test/test.dart';
 
@@ -29,4 +26,31 @@ void main() {
     // Assert
     expect(Fluent.get<LoggerApi>(), isA<NoOpLoggerApiImpl>());
   });
+
+  test(
+    'registers LoggerApiImpl when enableLog is false but observers exist',
+    () async {
+      final buffer = InMemoryLogBuffer();
+      await Fluent.build([
+        LoggerModule(
+          config: LoggerConfig(
+            observers: [buffer],
+            minLevel: FluentLogLevel.warning,
+          ),
+        ),
+      ]);
+      addTearDown(Fluent.reset);
+
+      final api = Fluent.get<LoggerApi>();
+      expect(api, isA<LoggerApiImpl>());
+
+      api
+        ..logInfo('filtered out')
+        ..logError('captured', metadata: const {'code': 500});
+
+      expect(buffer.records, hasLength(1));
+      expect(buffer.records.first.message, 'captured');
+      expect(buffer.records.first.metadata, const {'code': 500});
+    },
+  );
 }

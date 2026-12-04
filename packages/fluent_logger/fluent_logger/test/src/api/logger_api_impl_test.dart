@@ -4,8 +4,22 @@ import 'package:loggy/loggy.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:test/test.dart';
 
-// Mock directo de la librería externa
 class MockLoggy extends Mock implements Loggy;
+
+class _ThrowingObserver extends LogObserver {
+  @override
+  void onLog(FluentLogRecord record) {
+    throw StateError('observer failure');
+  }
+}
+
+class _CollectingObserver extends LogObserver {
+  new(this.records);
+  final List<FluentLogRecord> records;
+
+  @override
+  void onLog(FluentLogRecord record) => records.add(record);
+}
 
 void main() {
   late MockLoggy mockLoggy;
@@ -13,7 +27,6 @@ void main() {
 
   setUp(() {
     mockLoggy = MockLoggy();
-    // Inyección manual para el test. Simple y directo.
     loggerApi = LoggerApiImpl(mockLoggy);
   });
 
@@ -24,17 +37,20 @@ void main() {
 
   test('verify logError delegation', () {
     final stack = StackTrace.current;
+    final err = Exception('boom');
     loggerApi.logError('error message');
     verify(() => mockLoggy.log(LogLevel.error, 'error message')).called(1);
 
-    loggerApi.logError('error with stack', stackTrace: stack);
-    verify(() => mockLoggy.log(LogLevel.error, 'error with stack', null, stack))
+    loggerApi.logError('error with stack', error: err, stackTrace: stack);
+    verify(() => mockLoggy.log(LogLevel.error, 'error with stack', err, stack))
         .called(1);
   });
 
   test('verify logInfo delegation', () {
-    loggerApi.logInfo('info message');
-    verify(() => mockLoggy.log(LogLevel.info, 'info message')).called(1);
+    loggerApi.logInfo('info message', metadata: const {'k': 'v'});
+    verify(
+      () => mockLoggy.log(LogLevel.info, 'info message | metadata: {k: v}'),
+    ).called(1);
   });
 
   test('verify logWarning delegation', () {
@@ -46,5 +62,18 @@ void main() {
     verify(
       () => mockLoggy.log(LogLevel.warning, 'warning with stack', null, stack),
     ).called(1);
+  });
+
+  test('isolates failing observers and notifies healthy observers', () {
+    final collected = <FluentLogRecord>[];
+    LoggerApiImpl(
+      null,
+      observers: [_ThrowingObserver(), _CollectingObserver(collected)],
+      loggerName: 'Auth',
+    ).logWarning('token expiring');
+
+    expect(collected, hasLength(1));
+    expect(collected.first.loggerName, 'Auth');
+    expect(collected.first.level, FluentLogLevel.warning);
   });
 }

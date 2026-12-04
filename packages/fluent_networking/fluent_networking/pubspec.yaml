@@ -10,7 +10,7 @@ environment:
 dependencies:
   fluent_sdk: ^1.0.0
   fluent_networking_api: ^0.5.1
-  fluent_logger_api: ^0.0.5
+  fluent_logger_api: ^1.0.0
   dio: ^5.9.1
   equatable: ^2.0.8
 
