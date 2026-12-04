@@ -2,8 +2,34 @@ import 'dart:async';
 
 import 'package:fluent_sdk/fluent_sdk.dart';
 
+/// Thrown when a [FluentModule] declares [FluentModule.dependencies] that have
+/// not been initialized prior to building the module.
+class MissingModuleDependencyException implements Exception {
+  /// Creates a [MissingModuleDependencyException].
+  const new({required this.moduleType, required this.missingDependencies});
+
+  /// The [FluentModule] type whose dependencies were not satisfied.
+  final Type moduleType;
+
+  /// The list of required [FluentModule] types missing from the build order.
+  final List<Type> missingDependencies;
+
+  @override
+  String toString() {
+    final missing = missingDependencies.join(', ');
+    return 'MissingModuleDependencyException: $moduleType requires '
+        '[$missing] to be built first.';
+  }
+}
+
+/// Base contract for feature modules orchestrated by [Fluent].
 abstract class FluentModule {
+  /// Creates a [FluentModule].
   const new();
+
+  /// Optional list of [FluentModule] types that must be initialized before
+  /// this module is built.
+  List<Type> get dependencies => const <Type>[];
 
   /// Builds the module.
   ///
@@ -28,7 +54,7 @@ abstract class FluentModule {
   /// registered, such as initializing services that depend on others.
   FutureOr<void> onStart() {}
 
-  /// Called before the registry is reset.
+  /// Called before the registry or scope is reset.
   ///
   /// Use this method to dispose of resources, close streams, or perform
   /// cleanup tasks.

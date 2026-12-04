@@ -15,7 +15,7 @@ dependencies:
     sdk: flutter
   material_ui: ^1.12.0
   cupertino_ui: ^1.1.7
-  fluent_sdk: ^0.8.1
+  fluent_sdk: ^1.0.0
   fluent_localization_api: ^1.0.3
   fluent_logger_api: ^0.0.5
 

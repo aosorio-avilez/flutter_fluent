@@ -1,86 +1,105 @@
 # fluent_sdk
-Package that provide a way to modularize features through a service locator.
+
+Modular dependency injection, lifecycle orchestration, and scoped service locator for Flutter and Dart applications.
 
 ## Getting Started
 
-### Add dependencies
+### Add dependency
 
 ```yaml
-fluent_sdk: ^0.8.0
+dependencies:
+  fluent_sdk: ^1.0.0
 ```
 
-### Create a interface/implementation to access the feature functionalities
+### Define a feature API, implementation, and module
 
 ```dart
-// Interface
+import 'package:fluent_sdk/fluent_sdk.dart';
+import 'package:material_ui/material_ui.dart';
+
 abstract class HomeApi {
   Widget getHomePage();
 }
 
-// Implementation
-class HomeApiImpl extends HomeApi {
+class HomeApiImpl implements HomeApi {
   @override
   Widget getHomePage() {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Fluent SDK Demo"),
-      ),
-      body: const Center(
-        child: Text("Hello from Fluent SDK"),
-      ),
+      appBar: AppBar(title: const Text('Fluent SDK Demo')),
+      body: const Center(child: Text('Hello from Fluent SDK')),
+    );
+  }
+}
+
+class HomeModule extends FluentModule {
+  @override
+  Future<void> onCreate(Registry registry) async {
+    registry.registerLazySingleton<HomeApi>(
+      (it) => HomeApiImpl(),
+      dispose: (api) {
+        // Optional cleanup callback invoked on unregister or reset.
+      },
     );
   }
 }
 ```
 
-### Create module
+### Build modules and declare dependencies
+
+Modules can declare `dependencies` to enforce initialization order at startup:
 
 ```dart
-class HomeModule extends FluentModule {
+class AnalyticsModule extends FluentModule {
+  @override
+  List<Type> get dependencies => const [HomeModule];
 
   @override
-  Future<void> onCreate(Registry registry) async {
-    // Register home api to access globally to it
-    registry.registerSingleton<HomeApi>((it) => HomeApiImpl());
+  void onCreate(Registry registry) {
+    // Safely depends on HomeModule already being initialized.
   }
 }
-```
 
-### Build module
-
-```dart
 void main() async {
   await Fluent.build([
     HomeModule(),
+    AnalyticsModule(),
   ]);
 
   runApp(const MainApp());
 }
 ```
 
-### Use it
+### Resolve dependencies safely
+
 ```dart
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
+// Throws StateError if not registered
+final homeApi = Fluent.get<HomeApi>();
 
-  @override
-  Widget build(BuildContext context) {
-    // Access to home api and get home page
-    final homePage = Fluent.get<HomeApi>().getHomePage();
+// Safe lookup returning null when optional/unregistered
+final optionalApi = Fluent.maybeGet<HomeApi>();
 
-    return MaterialApp(
-      home: Scaffold(
-        body: homePage,
-      ),
-    );
-  }
+// Check registration status
+if (Fluent.isRegistered<HomeApi>()) {
+  // ...
 }
-
 ```
 
-## Advanced Registry Features
+### Scoped Sessions (Login / Logout)
 
-The `Registry` now supports dynamic dependency management, allowing you to reset or unregister services at runtime.
+Push hierarchical scopes for authenticated user sessions and pop them cleanly on logout without resetting root modules:
+
+```dart
+// On user login:
+await Fluent.pushScope(
+  'user_session',
+  modules: [UserSessionModule()],
+);
+
+// On user logout (runs onStop in reverse order and disposes scope):
+await Fluent.popScope();
+```
+
+### Dynamic Registry Management
 
 ```dart
 // Reset a lazy singleton (it will be recreated on next access)
@@ -89,8 +108,6 @@ registry.resetLazySingleton<HomeApi>();
 // Unregister a service completely
 registry.unregister<HomeApi>();
 ```
-
-These features are particularly useful for scenarios like user logout (clearing sensitive data) or dynamic environment switching.
 
 ## Example
 

@@ -45,10 +45,12 @@ class FluentRegistry implements Registry {
   void registerLazySingleton<T extends Object>(
     T Function(Registry i) factoryFunction, {
     String? instanceName,
+    FutureOr<dynamic> Function(T param)? dispose,
   }) {
     _getIt.registerLazySingleton<T>(
       () => factoryFunction(this),
       instanceName: instanceName,
+      dispose: dispose,
     );
   }
 
@@ -57,10 +59,12 @@ class FluentRegistry implements Registry {
   void registerSingleton<T extends Object>(
     T Function(Registry i) factoryFunction, {
     String? instanceName,
+    FutureOr<dynamic> Function(T param)? dispose,
   }) {
     _getIt.registerSingleton<T>(
       factoryFunction(this),
       instanceName: instanceName,
+      dispose: dispose,
     );
   }
 

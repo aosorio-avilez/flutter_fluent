@@ -1,3 +1,12 @@
+## 1.0.0
+
+* **FEAT**: Graduated `fluent_sdk` to stable `1.0.0` targeting Dart `^3.14.0` (`get_it: ^9.3.0`).
+* **FEAT**: Added `Fluent.maybeGet<T>({String? instanceName})` and `Fluent.isRegistered<T>({String? instanceName})` for safe dependency lookups.
+* **FEAT**: Added hierarchical session scopes via `Fluent.pushScope`, `Fluent.popScope`, and `Fluent.currentScopeName`.
+* **FEAT**: Added optional `dispose` callback to `Registry.registerSingleton` and `Registry.registerLazySingleton`.
+* **FEAT**: Added declarative module dependency validation via `FluentModule.dependencies` and `MissingModuleDependencyException`.
+* **DOCS**: Enabled `public_member_api_docs`, updated `README.md`, `example/`, and achieved 100% dartdoc coverage.
+
 ## 0.8.1
 
 * FIX: Track modules in `Fluent.build` only after `onCreate` succeeds so `Fluent.reset` does not invoke `onStop` on uninitialized modules.

@@ -11,7 +11,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  fluent_sdk: ^0.8.1
+  fluent_sdk: ^1.0.0
   fluent_navigation_api: ^1.4.0
   go_router: ^17.0.1
   collection: ^1.19.1
