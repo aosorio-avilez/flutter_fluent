@@ -1,8 +1,14 @@
 name: fluent_environment_api
-description: A common interface for the fluent_environment package.
-version: 0.7.1
+description: Abstract environment configuration, feature flag, typed reader, and inspector contracts for fluent_environment.
+version: 1.0.0
 resolution: workspace
 repository: https://github.com/aosorio-avilez/flutter_fluent/tree/main/packages/fluent_environment/fluent_environment_api
+issue_tracker: https://github.com/aosorio-avilez/flutter_fluent/issues
+topics:
+  - environment
+  - flavor
+  - feature-flags
+  - configuration
 
 environment:
   sdk: '^3.14.0'

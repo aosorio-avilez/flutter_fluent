@@ -251,4 +251,42 @@ void main() {
       expect(api.registeredActions.length, equals(2));
     });
   });
+
+  group('Value Overrides & Typed Readers', () {
+    test('setValueOverride, removeValueOverride, and clearOverrides work', () {
+      final mockEnv = MockEnvironment();
+      when(() => mockEnv.values)
+          .thenReturn({'base_url': 'https://dev.example.com', 'timeout': '15'});
+      when(() => mockEnv.features).thenReturn({'f1': false});
+      final mockRegistry = MockRegistry();
+
+      final api = EnvironmentApiImpl(mockEnv, [mockEnv], mockRegistry)
+        ..registerResetService<String>()
+        ..setValueOverride('base_url', 'https://override.example.com')
+        ..setFeatureFlag('f1', value: true);
+
+      expect(api.getValue('base_url'), 'https://override.example.com');
+      expect(api.getUri('base_url'), Uri.parse('https://override.example.com'));
+      expect(api.getInt('timeout'), 15);
+      expect(api.requireValue('timeout'), '15');
+      expect(api.valueOverrides, {'base_url': 'https://override.example.com'});
+      expect(api.effectiveValues, {
+        'base_url': 'https://override.example.com',
+        'timeout': '15',
+      });
+      verify(() => mockRegistry.resetLazySingleton<String>()).called(1);
+
+      api.removeValueOverride('base_url');
+      expect(api.getValue('base_url'), 'https://dev.example.com');
+      verify(() => mockRegistry.resetLazySingleton<String>()).called(1);
+
+      api
+        ..setValueOverride('timeout', '30')
+        ..clearOverrides();
+
+      expect(api.valueOverrides, isEmpty);
+      expect(api.featureOverrides, isEmpty);
+      expect(api.getInt('timeout'), 15);
+    });
+  });
 }

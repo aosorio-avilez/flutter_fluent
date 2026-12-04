@@ -16,7 +16,7 @@ dependencies:
   fluent_cms_api: ^0.1.0
   fluent_logger_api: ^1.0.0
   fluent_networking_api: ^0.5.0
-  fluent_environment_api: ^0.7.0
+  fluent_environment_api: ^1.0.0
 
 dev_dependencies:
   flutter_test:

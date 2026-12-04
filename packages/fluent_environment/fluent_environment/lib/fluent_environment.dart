@@ -1,3 +1,7 @@
+/// Modular environment switching, feature flags, runtime config overrides,
+/// and QA inspector for Flutter applications.
+library;
+
 export 'package:fluent_environment/src/registry_extension.dart';
 export 'package:fluent_environment/src/widgets/environment_banner.dart';
 export 'package:fluent_environment/src/widgets/environment_inspector.dart';

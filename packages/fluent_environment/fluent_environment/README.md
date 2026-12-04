@@ -1,54 +1,55 @@
-## fluent_environment
-Package that provides a way to register your environment and display it
+# fluent_environment
+
+Modular environment switching, feature flags, runtime configuration overrides, typed value readers, optional QA persistence, and an interactive inspector for Flutter.
 
 ## Getting Started
 
-### Add dependencies
+### Add dependency
 
 ```yaml
-fluent_environment: ^0.9.0
+dependencies:
+  fluent_environment: ^1.0.0
 ```
 
-### Define environment
+### Define environments
 
-```dart 
-class DevEnvironment extends Environment {
-    @override
-    String get name => "Dev";
-    @override
-    Color get color => Colors.blue;
-    @override
-    EnvironmentType get type => EnvironmentType.dev;
-    @override
-    Map<String, bool> get features => {
-        'new_payment_flow': true,
-        'beta_features': false,
-    };
-}
+```dart
+import 'package:fluent_environment/fluent_environment.dart';
+import 'package:material_ui/material_ui.dart';
 
-class ProdEnvironment extends Environment {
-    @override
-    String get name => "Production";
-    @override
-    Color get color => Colors.red;
-    @override
-    EnvironmentType get type => EnvironmentType.prod;
+class QaEnvironment extends Environment {
+  const QaEnvironment();
+
+  @override
+  String get name => 'QA';
+
+  @override
+  Color get color => Colors.purple;
+
+  @override
+  EnvironmentType get type => EnvironmentType.qa;
+
+  @override
+  Map<String, String> get values => const {
+    'base_url': 'https://qa.api.example.com',
+    'timeout_seconds': '30',
+  };
+
+  @override
+  Map<String, bool> get features => const {'new_payment_flow': true};
 }
 ```
 
-### Build module
-
-Register your current environment and provide other available environments to enable switching.
+### Build module (with optional QA persistence)
 
 ```dart
 void main() async {
   await Fluent.build([
     EnvironmentModule(
-      environment: DevEnvironment(),
-      availableEnvironments: [
-        DevEnvironment(),
-        ProdEnvironment(),
-      ],
+      environment: const QaEnvironment(),
+      availableEnvironments: const [QaEnvironment(), ProdEnvironment()],
+      // Optional: persist selected environment and overrides across restarts
+      // storage: MySharedPrefsEnvironmentStorage(),
     ),
   ]);
 
@@ -56,77 +57,41 @@ void main() async {
 }
 ```
 
-### Service Reconstruction
-
-You can register services that need to be reconstructed whenever the environment changes (e.g., a networking client that needs to point to a new base URL).
-
-```dart
-@override
-Future<void> onCreate(Registry registry) async {
-  // Register the service to be reset on environment change
-  Fluent.get<EnvironmentApi>().registerResetService<NetworkingApi>();
-  
-  registry.registerLazySingleton<NetworkingApi>((it) {
-      final config = it.get<EnvironmentApi>().environment.values['apiConfig'];
-      return NetworkingApiImpl(config: config);
-  });
-}
-```
-
-### Use it
-
-Wrap your app with `EnvironmentBanner`. If `enableInspector` is true, you can **long-press** the banner to open the **Environment Inspector** and switch environments at runtime.
-
-```dart
-class MainApp extends StatelessWidget {
-    const MainApp({super.key, required this.navigatorKey});
-    
-    final GlobalKey<NavigatorState> navigatorKey;
-
-    @override
-    Widget build(BuildContext context) {
-        return MaterialApp(
-            navigatorKey: navigatorKey,
-            builder: (context, child) => EnvironmentBanner(
-                enableInspector: true,
-                navigatorKey: navigatorKey,
-                child: child!,
-            ),
-            home: const HomePage(),
-        );
-    }
-}
-```
-
-## Environment Inspector
-
-The inspector allows you to:
-1. **Switch Environments**: Instantly change the current environment.
-2. **View Config**: Inspect the current environment's configuration values.
-3. **Toggle Feature Flags**: Instantly toggle any environment features at runtime.
-4. **Reactive UI**: The UI, feature flag overrides, and reconstructed services will update automatically.
-
-## Feature Flags
-
-Define a map of feature flags for each environment to check their status and override them at runtime within the inspector.
-
-### 1. Check Feature Status
+### Read typed configuration & override at runtime
 
 ```dart
 final api = Fluent.get<EnvironmentApi>();
 
-// Check if a feature is enabled
-final isEnabled = api.isFeatureEnabled('new_payment_flow');
+// Type-safe reads that respect runtime overrides
+final baseUrl = api.getUri('base_url');
+final timeout = api.getInt('timeout_seconds', defaultValue: 15);
+final isPaymentEnabled = api.isFeatureEnabled('new_payment_flow');
+
+// Override configuration values or feature flags at runtime
+api
+  ..setValueOverride('base_url', 'https://local-tunnel.ngrok.io')
+  ..setFeatureFlag('new_payment_flow', value: false);
+
+// Restore defaults
+api.clearOverrides();
 ```
 
-### 2. Override at Runtime
+### Wrap your app with `EnvironmentBanner`
 
 ```dart
-// Override the feature flag value at runtime
-api.setFeatureFlag('new_payment_flow', value: false);
+MaterialApp(
+  navigatorKey: navigatorKey,
+  builder: (context, child) => EnvironmentBanner(
+    enableInspector: true,
+    allowInspectorInRelease: false, // Safety guard in production release builds
+    navigatorKey: navigatorKey,
+    child: child!,
+  ),
+  home: const HomePage(),
+);
 ```
 
-Whenever a feature flag is overridden, the `environmentNotifier` will automatically trigger notifications so that your UI reactively rebuilds with the new state.
+Long-pressing the banner opens the **Environment Inspector**, where QA can switch environments, search values/flags, toggle features, edit values live, and trigger custom `EnvironmentAction`s.
 
 ## Example
 

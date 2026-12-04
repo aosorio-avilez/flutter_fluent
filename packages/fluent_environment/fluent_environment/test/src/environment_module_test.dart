@@ -84,6 +84,81 @@ void main() {
       );
     },
   );
+
+  test(
+    'restores saved environment and overrides from EnvironmentStorage',
+    () async {
+      final env1 = MockEnvironment();
+      final env2 = MockEnvironment();
+      when(() => env1.name).thenReturn('Dev');
+      when(() => env2.name).thenReturn('QA');
+      when(() => env2.features).thenReturn({'f1': false});
+      when(() => env2.values).thenReturn({'url': 'https://qa.example.com'});
+
+      final storage = _InMemoryEnvironmentStorage(
+        selectedName: 'QA',
+        featureOverrides: {'f1': true},
+        valueOverrides: {'url': 'https://override.qa.com'},
+      );
+
+      await Fluent.build([
+        EnvironmentModule(
+          environment: env1,
+          availableEnvironments: [env1, env2],
+          storage: storage,
+        ),
+      ]);
+      addTearDown(Fluent.reset);
+
+      final api = Fluent.get<EnvironmentApi>();
+      expect(api.environment, equals(env2));
+      expect(api.isFeatureEnabled('f1'), isTrue);
+      expect(api.getValue('url'), 'https://override.qa.com');
+    },
+  );
+}
+
+class _InMemoryEnvironmentStorage extends EnvironmentStorage {
+  new({
+    this.selectedName,
+    this.featureOverrides = const {},
+    this.valueOverrides = const {},
+  });
+
+  String? selectedName;
+  Map<String, bool> featureOverrides;
+  Map<String, String> valueOverrides;
+
+  @override
+  void clear() {
+    selectedName = null;
+    featureOverrides = {};
+    valueOverrides = {};
+  }
+
+  @override
+  Map<String, bool> readFeatureOverrides() => featureOverrides;
+
+  @override
+  String? readSelectedEnvironmentName() => selectedName;
+
+  @override
+  Map<String, String> readValueOverrides() => valueOverrides;
+
+  @override
+  void writeFeatureOverrides(Map<String, bool> overrides) {
+    featureOverrides = overrides;
+  }
+
+  @override
+  void writeSelectedEnvironmentName(String name) {
+    selectedName = name;
+  }
+
+  @override
+  void writeValueOverrides(Map<String, String> overrides) {
+    valueOverrides = overrides;
+  }
 }
 
 class TestEnvironment extends Environment {
