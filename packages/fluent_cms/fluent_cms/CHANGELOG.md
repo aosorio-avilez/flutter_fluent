@@ -1,3 +1,8 @@
+## 0.2.0
+
+- Aligned with Flutter `3.50.1` (`Dart ^3.14.0`), `material_ui: ^1.12.0`, and `1.0.0` core dependencies (`fluent_sdk`, `fluent_logger_api`, `fluent_environment_api`, `fluent_networking_api`, `fluent_cms_api: ^0.2.0`).
+- Enabled `public_member_api_docs: true`, added `issue_tracker`, `topics`, and regenerated `example/` for Flutter `3.50.1`.
+
 ## 0.1.0
 
 - Initial release of `fluent_cms`.

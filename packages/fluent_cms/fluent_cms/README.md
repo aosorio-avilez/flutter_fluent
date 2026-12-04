@@ -27,7 +27,7 @@ Designed with an omnichannel, performance-first architecture, `fluent_cms` enabl
 
 ```yaml
 dependencies:
-  fluent_cms: ^0.1.0
+  fluent_cms: ^0.2.0
 ```
 
 ### 1. Create Custom SDUI Modules
@@ -36,7 +36,7 @@ Implement `SduiModule` and specify the unique `type` identifier corresponding to
 
 ```dart
 import 'package:fluent_cms/fluent_cms.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PromoBannerModule extends SduiModule {
   const PromoBannerModule();
