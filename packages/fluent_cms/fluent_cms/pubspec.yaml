@@ -1,25 +1,32 @@
 name: fluent_cms
 description: Enterprise Server-Driven UI (SDUI) and Headless CMS engine for flutter_fluent.
-version: 0.1.0
+version: 0.2.0
 resolution: workspace
 repository: https://github.com/aosorio-avilez/flutter_fluent/tree/main/packages/fluent_cms/fluent_cms
+issue_tracker: https://github.com/aosorio-avilez/flutter_fluent/issues
+topics:
+  - sdui
+  - cms
+  - server-driven-ui
+  - flutter
+  - fluent-sdk
 
 environment:
   sdk: '^3.14.0'
   flutter: '>=3.50.0'
 
 dependencies:
+  fluent_cms_api: ^0.2.0
+  fluent_environment_api: ^1.0.0
+  fluent_logger_api: ^1.0.0
+  fluent_networking_api: ^1.0.0
+  fluent_sdk: ^1.0.0
   flutter:
     sdk: flutter
   material_ui: ^1.12.0
-  fluent_sdk: ^1.0.0
-  fluent_cms_api: ^0.1.0
-  fluent_logger_api: ^1.0.0
-  fluent_networking_api: ^1.0.0
-  fluent_environment_api: ^1.0.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  mocktail: ^1.0.3
+  mocktail: ^1.0.5
   very_good_analysis: ^11.0.0

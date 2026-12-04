@@ -1,3 +1,8 @@
+## 0.2.0
+
+- Aligned with Flutter `3.50.1` (`Dart ^3.14.0`), `material_ui: ^1.12.0`, `equatable: ^3.0.0`, and `very_good_analysis: ^11.0.0`.
+- Enabled `public_member_api_docs: true`, added `issue_tracker`, and `topics` for `pub.dev` 160/160 compliance.
+
 ## 0.1.1
 
 - Add standalone `example/main.dart` demonstrating custom SDUI modules, AST definitions, and JSON Schema generation.
