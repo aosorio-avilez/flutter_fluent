@@ -18,7 +18,7 @@ void main() {
 
   setUp(() async {
     mockLoggerApi = MockLoggerApi();
-    await Fluent.build([LocalizationModule()]);
+    await Fluent.build([const LocalizationModule()]);
     Fluent.mock<LoggerApi>(mockLoggerApi);
     addTearDown(Fluent.reset);
   });
@@ -116,4 +116,83 @@ void main() {
     ).called(1);
     expect(find.text(key), findsOneWidget);
   });
+
+  testWidgets(
+    'verify dynamic setLocale, trPlural, and translateWithoutContext',
+    (tester) async {
+      final api = Fluent.get<LocalizationApi>();
+      final locales = [const Locale('en'), const Locale('es')];
+      final bundle = FakeAssetBundle(const {
+        'test/assets/languages/en.json': '''
+        {
+          "greeting": "Hello",
+          "items": {"zero": "None", "one": "1 item", "other": "{count} items"}
+        }
+        ''',
+        'test/assets/languages/es.json': '''
+        {
+          "greeting": "Hola",
+          "items": {"one": "1 elemento", "other": "{count} elementos"}
+        }
+        ''',
+      });
+
+      api.setLocale(const Locale('en'));
+      expect(api.currentLocale, const Locale('en'));
+
+      await tester.pumpWidget(
+        ValueListenableBuilder<Locale?>(
+          valueListenable: api.localeListenable,
+          builder: (context, activeLocale, _) {
+            final baseDelegates = api.getDelegates(
+              locales,
+              defaultLocale: activeLocale,
+              fallbackLocale: const Locale('en'),
+              path: 'test/assets/languages',
+            );
+            final first = baseDelegates.first as FluentLocalizationDelegate;
+            final delegates = [
+              FluentLocalizationDelegate(
+                supportedLocales: first.supportedLocales,
+                locale: first.locale,
+                fallbackLocale: first.fallbackLocale,
+                path: first.path,
+                additionalPaths: first.additionalPaths,
+                onLoaded: first.onLoaded,
+                assetBundle: bundle,
+              ),
+              ...baseDelegates.skip(1),
+            ];
+            return MaterialApp(
+              locale: activeLocale,
+              supportedLocales: locales,
+              localizationsDelegates: delegates,
+              home: Scaffold(
+                body: Builder(
+                  builder: (context) => Column(
+                    children: [
+                      Text(context.tr('greeting')),
+                      Text(context.trPlural('items', 3)),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      );
+
+      await tester.pumpAndSettle();
+      expect(find.text('Hello'), findsOneWidget);
+      expect(find.text('3 items'), findsOneWidget);
+      expect(api.translateWithoutContext('greeting'), 'Hello');
+      expect(api.translatePluralWithoutContext('items', 0), 'None');
+
+      api.setLocale(const Locale('es'));
+      await tester.pumpAndSettle();
+      expect(find.text('Hola'), findsOneWidget);
+      expect(find.text('3 elementos'), findsOneWidget);
+      expect(api.translateWithoutContext('greeting'), 'Hola');
+    },
+  );
 }

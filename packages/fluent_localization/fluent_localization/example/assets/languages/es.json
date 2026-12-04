@@ -1,3 +1,13 @@
 {
-    "hello": "{greetings} {name} desde Fluent Localization Example"
+  "hello": "¡Hola {name} desde Fluent Localization 2.0!",
+  "welcome": "Bienvenido a Fluent Localization 2.0",
+  "items": {
+    "zero": "Sin artículos en el carrito",
+    "one": "1 artículo en el carrito",
+    "other": "{count} artículos en el carrito"
+  },
+  "home": {
+    "title": "Fluent Localization 2.0",
+    "description": "Plurales, fallback y cambio dinámico de idioma"
+  }
 }

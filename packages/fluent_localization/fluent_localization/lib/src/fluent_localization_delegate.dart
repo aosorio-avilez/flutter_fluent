@@ -4,39 +4,42 @@ import 'package:flutter/widgets.dart';
 
 /// A [LocalizationsDelegate] for [FluentLocalization].
 ///
-/// This delegate is responsible for loading [FluentLocalization] instances
-/// based on the current locale. It allows specifying supported locales,
-/// the path to the localization files, an optional specific locale to load,
-/// and an optional asset bundle.
+/// Loads [FluentLocalization] instances based on the current locale, with
+/// support for [fallbackLocale], [additionalPaths], and an optional [onLoaded]
+/// callback used to keep context-free translations in sync.
 class FluentLocalizationDelegate
     extends LocalizationsDelegate<FluentLocalization> {
   /// Creates a [FluentLocalizationDelegate].
-  ///
-  /// [supportedLocales] is the list of locales that this delegate can provide
-  /// localizations for. Defaults to `[Locale('en')]`.
-  /// [path] is the path to the localization JSON files.
-  /// Defaults to `defaultPath`.
-  /// [locale] is an optional specific locale to load,
-  /// overriding the system locale.
-  /// [assetBundle] is an optional asset bundle to load localization files from.
   const new({
     this.supportedLocales = const [Locale('en')],
     this.path = defaultPath,
+    this.additionalPaths = const [],
     this.locale,
+    this.fallbackLocale,
     this.assetBundle,
+    this.onLoaded,
   });
 
   /// The list of locales that this delegate can provide localizations for.
   final List<Locale> supportedLocales;
 
-  /// The path to the localization JSON files.
+  /// The primary path to the localization JSON files.
   final String path;
+
+  /// Additional asset directories merged in order after [path].
+  final List<String> additionalPaths;
 
   /// An optional specific locale to load, overriding the system locale.
   final Locale? locale;
 
+  /// An optional dictionary fallback locale consulted for missing keys.
+  final Locale? fallbackLocale;
+
   /// An optional asset bundle to load localization files from.
   final AssetBundle? assetBundle;
+
+  /// Optional callback invoked after a [FluentLocalization] finishes loading.
+  final ValueChanged<FluentLocalization>? onLoaded;
 
   @override
   bool isSupported(Locale locale) {
@@ -56,11 +59,14 @@ class FluentLocalizationDelegate
 
     final localization = FluentLocalization(
       locale: effectiveLocale,
+      fallbackLocale: fallbackLocale,
       path: path,
+      additionalPaths: additionalPaths,
       bundle: assetBundle,
     );
 
     await localization.load();
+    onLoaded?.call(localization);
 
     return localization;
   }
@@ -69,6 +75,8 @@ class FluentLocalizationDelegate
   bool shouldReload(FluentLocalizationDelegate old) {
     return old.path != path ||
         old.locale != locale ||
+        old.fallbackLocale != fallbackLocale ||
+        !listEquals(old.additionalPaths, additionalPaths) ||
         !listEquals(old.supportedLocales, supportedLocales);
   }
 }

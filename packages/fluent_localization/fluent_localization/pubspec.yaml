@@ -1,26 +1,33 @@
 name: fluent_localization
-description: Package that allows you to set up and use translations in an easy and quick way
-version: 1.9.1
+description: Easy, fast JSON-based localization for Flutter with pluralization, fallback locales, dynamic locale switching, and type-safe key generation.
+version: 2.0.0
 resolution: workspace
 repository: https://github.com/aosorio-avilez/flutter_fluent/tree/main/packages/fluent_localization/fluent_localization
+issue_tracker: https://github.com/aosorio-avilez/flutter_fluent/issues
+topics:
+  - localization
+  - i18n
+  - intl
+  - code-generation
+  - fluent-sdk
 
 environment:
   sdk: '^3.14.0'
   flutter: '>=3.50.0'
 
 dependencies:
+  cupertino_ui: ^1.1.7
+  fluent_localization_api: ^2.0.0
+  fluent_logger_api: ^1.0.0
+  fluent_sdk: ^1.0.0
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
   material_ui: ^1.12.0
-  cupertino_ui: ^1.1.7
-  fluent_sdk: ^1.0.0
-  fluent_localization_api: ^1.0.3
-  fluent_logger_api: ^1.0.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  mocktail: ^1.0.5
   very_good_analysis: ^11.0.0
-  mocktail: ^1.0.3

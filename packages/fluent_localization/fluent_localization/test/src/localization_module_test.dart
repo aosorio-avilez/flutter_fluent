@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('LocalizationModule registers LocalizationApi correctly', () async {
-    await Fluent.build([LocalizationModule()]);
+    await Fluent.build([const LocalizationModule()]);
     addTearDown(Fluent.reset);
 
     final api = Fluent.get<LocalizationApi>();

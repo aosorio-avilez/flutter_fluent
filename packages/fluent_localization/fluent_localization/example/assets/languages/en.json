@@ -1,8 +1,14 @@
 {
-    "hello": "Hello {name}!",
-    "welcome": "Welcome to the Example App",
-    "home": {
-        "title": "Home Page",
-        "description": "This is a type-safe localization example"
-    }
+  "hello": "Hello {name}!",
+  "welcome": "Welcome to Fluent Localization 2.0",
+  "fallback_only": "This text comes from fallbackLocale (en) when missing in es.",
+  "items": {
+    "zero": "No items in cart",
+    "one": "1 item in cart",
+    "other": "{count} items in cart"
+  },
+  "home": {
+    "title": "Fluent Localization 2.0",
+    "description": "Plurals, fallback locales, and dynamic switching"
+  }
 }

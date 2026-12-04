@@ -20,28 +20,31 @@ const defaultPath = 'assets/languages';
 
 /// The threshold size (in characters) below which JSON parsing is done
 /// synchronously on the main thread to avoid Isolate overhead.
-///
-/// 50,000 characters is roughly 50-100KB depending on encoding, which is
-/// typically fast enough to parse within a frame (16ms) while saving
-/// the 2-10ms overhead of spawning/communicating with an Isolate.
 const _kJsonIsolateThreshold = 50000;
 
 /// A class that provides internationalization and localization
 /// capabilities for Flutter applications.
 ///
-/// It loads translation strings from JSON files located in the specified [path]
-/// and provides methods to retrieve localized
-/// strings based on the current [locale].
+/// It loads translation strings from JSON files located in [path] (and
+/// optional [additionalPaths]) and provides methods to retrieve localized
+/// strings and plurals based on [locale] with optional [fallbackLocale]
+/// dictionary fallback.
 class FluentLocalization {
   /// Creates an instance of [FluentLocalization].
   ///
-  /// The [locale] specifies the language to load. Defaults to `en`.
-  /// The [path] indicates the directory where language JSON files are stored.
-  /// Defaults to `assets/languages`.
-  /// The [bundle] is used to load asset strings. Defaults to `rootBundle`.
+  /// - [locale]: The primary language to load. Defaults to `en`.
+  /// - [fallbackLocale]: Optional dictionary fallback locale used when a key
+  ///   is missing in [locale].
+  /// - [path]: Primary directory where language JSON files are stored.
+  ///   Defaults to [defaultPath].
+  /// - [additionalPaths]: Extra asset directories merged in order after [path].
+  /// - [bundle]: Asset bundle used to load asset strings. Defaults to
+  ///   `rootBundle`.
   new({
     this.locale = const Locale('en'),
+    this.fallbackLocale,
     this.path = defaultPath,
+    this.additionalPaths = const [],
     AssetBundle? bundle,
   }) : _bundle = bundle ?? rootBundle;
 
@@ -60,98 +63,105 @@ class FluentLocalization {
   /// The locale for which the localization strings are loaded.
   final Locale locale;
 
-  /// The directory where language JSON files are stored.
+  /// Optional fallback locale consulted per missing key.
+  final Locale? fallbackLocale;
+
+  /// The primary directory where language JSON files are stored.
   final String path;
+
+  /// Additional asset directories merged in order after [path].
+  final List<String> additionalPaths;
 
   /// The asset bundle used to load the localization files.
   final AssetBundle _bundle;
 
-  /// A map containing the loaded localization strings.
+  /// A map containing the loaded localization strings for [locale].
   final Map<String, String> _strings = {};
 
-  /// Retrieves the [FluentLocalization]
-  /// instance from the nearest [BuildContext].
+  /// A map containing the loaded fallback strings for [fallbackLocale].
+  final Map<String, String> _fallbackStrings = {};
+
+  /// Retrieves the [FluentLocalization] instance from the nearest
+  /// [BuildContext].
   ///
   /// Returns `null` if no [FluentLocalization] is found in the widget tree.
   static FluentLocalization? of(BuildContext context) =>
       Localizations.of<FluentLocalization>(context, FluentLocalization);
 
-  /// Loads the localization strings for the
-  /// current [locale] from the asset bundle.
-  ///
-  /// This method reads the JSON file corresponding to the [locale] from the
-  /// specified [path], parses it, and flattens the key-value pairs into
-  /// the internal `_strings` map.
-  ///
-  /// If the file is not found or an error occurs during loading/parsing,
-  /// a debug message will be printed.
+  /// Loads the localization strings for [locale] (and [fallbackLocale], if
+  /// configured) from [path] and [additionalPaths].
   Future<void> load() async {
-    final filePath = '$path/$locale.json';
+    final paths = <String>[path, ...additionalPaths];
 
-    try {
-      var content = '';
+    final fb = fallbackLocale;
+    if (fb != null && fb != locale) {
+      await _loadLocaleAcrossPaths(fb, paths, _fallbackStrings);
+    }
+
+    await _loadLocaleAcrossPaths(locale, paths, _strings);
+  }
+
+  Future<void> _loadLocaleAcrossPaths(
+    Locale targetLocale,
+    List<String> paths,
+    Map<String, String> targetMap,
+  ) async {
+    for (final basePath in paths) {
+      final filePath = '$basePath/$targetLocale.json';
       try {
-        content = await _bundle.loadString(filePath);
-      } on Object {
-        final countryCode = locale.countryCode;
-        if (countryCode != null && countryCode.isNotEmpty) {
-          final fallbackPath = '$path/${locale.languageCode}.json';
-          content = await _bundle.loadString(fallbackPath);
+        final content = await _loadLocaleString(basePath, targetLocale);
+        if (content.isEmpty) continue;
+
+        final Map<String, String> strings;
+        if (_parserOverride != null) {
+          strings = await _parserOverride!(content);
+        } else if (kIsWeb || content.length < _kJsonIsolateThreshold) {
+          strings = parseJson(content);
         } else {
-          rethrow;
+          strings = await Isolate.run(() => parseJson(content));
         }
-      }
 
-      if (content.isEmpty) return;
-
-      final Map<String, String> strings;
-
-      if (_parserOverride != null) {
-        strings = await _parserOverride!(content);
-      } else if (kIsWeb || content.length < _kJsonIsolateThreshold) {
-        strings = parseJson(content);
-      } else {
-        strings = await Isolate.run(() => parseJson(content));
-      }
-
-      _strings.addAll(strings);
-    } on Object catch (e, stack) {
-      if (kDebugMode) {
-        try {
-          Fluent.get<LoggerApi>().logError(
-            '❌ FluentLocalization: Failed to load $filePath\n'
-            'Error: $e',
-            stackTrace: stack,
-          );
-        } on Object {
-          // Silently ignore if LoggerApi is not registered
+        targetMap.addAll(strings);
+      } on Object catch (e, stack) {
+        if (kDebugMode) {
+          try {
+            Fluent.get<LoggerApi>().logError(
+              '❌ FluentLocalization: Failed to load $filePath\n'
+              'Error: $e',
+              stackTrace: stack,
+            );
+          } on Object {
+            // Silently ignore if LoggerApi is not registered
+          }
         }
       }
     }
   }
 
+  Future<String> _loadLocaleString(String basePath, Locale targetLocale) async {
+    final filePath = '$basePath/$targetLocale.json';
+    try {
+      return await _bundle.loadString(filePath);
+    } on Object {
+      final countryCode = targetLocale.countryCode;
+      if (countryCode != null && countryCode.isNotEmpty) {
+        final fallbackPath = '$basePath/${targetLocale.languageCode}.json';
+        return await _bundle.loadString(fallbackPath);
+      }
+      rethrow;
+    }
+  }
+
   /// Retrieves a localized string for the given [key].
   ///
-  /// If [args] are provided, placeholders in the string (e.g., `{name}`)
-  /// will be replaced with the corresponding values from the map.
-  ///
-  /// If the [key] is not found, a debug warning will be printed, and the
-  /// [key] itself will be returned.
+  /// Checks [locale] first, then [fallbackLocale] if configured. If [args] are
+  /// provided, `{placeholder}` tokens are replaced with the map values.
   @pragma('vm:prefer-inline')
   String get(String key, {Map<String, String>? args}) {
-    final value = _strings[key];
+    final value = _strings[key] ?? _fallbackStrings[key];
 
     if (value == null) {
-      assert(() {
-        try {
-          Fluent.get<LoggerApi>().logWarning(
-            '⚠️ FluentLocalization: Missing key "$key" for locale $locale',
-          );
-        } on Object {
-          // Silently ignore if LoggerApi is not registered
-        }
-        return true;
-      }(), 'Missing key "$key" for locale $locale');
+      _logMissingKey(key);
       return key;
     }
 
@@ -162,11 +172,53 @@ class FluentLocalization {
     return value;
   }
 
+  /// Retrieves a pluralized localized string for [key] and [count].
+  ///
+  /// Resolves `$key.zero`, `$key.one`, `$key.two`, or `$key.other` (falling
+  /// back to `$key.other` when a specific form is absent), consulting
+  /// [fallbackLocale] per key if missing in [locale]. Automatically supplies
+  /// `{count}` unless overridden in [args].
+  String getPlural(String key, num count, {Map<String, String>? args}) {
+    final category = switch (count) {
+      0 => 'zero',
+      1 => 'one',
+      2 => 'two',
+      _ => 'other',
+    };
+
+    final candidateKey = '$key.$category';
+    final otherKey = '$key.other';
+
+    final value =
+        _strings[candidateKey] ??
+        _strings[otherKey] ??
+        _fallbackStrings[candidateKey] ??
+        _fallbackStrings[otherKey];
+
+    if (value == null) {
+      _logMissingKey(candidateKey);
+      return key;
+    }
+
+    final mergedArgs = <String, String>{'count': '$count', ...?args};
+    return _formatValue(value, mergedArgs);
+  }
+
+  void _logMissingKey(String key) {
+    assert(() {
+      try {
+        Fluent.get<LoggerApi>().logWarning(
+          '⚠️ FluentLocalization: Missing key "$key" for locale $locale',
+        );
+      } on Object {
+        // Silently ignore if LoggerApi is not registered
+      }
+      return true;
+    }(), 'Missing key "$key" for locale $locale');
+  }
+
   static final _argRegExp = RegExp(r'\{([^\}]+)\}');
 
-  /// Replaces placeholders in a string with provided arguments.
-  ///
-  /// Placeholders are identified by curly braces, e.g., `{argName}`.
   String _formatValue(String value, Map<String, String> arguments) {
     return value.replaceAllMapped(_argRegExp, (match) {
       final key = match.group(1);

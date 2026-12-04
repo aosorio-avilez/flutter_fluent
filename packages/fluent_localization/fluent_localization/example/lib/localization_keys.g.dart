@@ -21,14 +21,24 @@ class _LocalizationKeys {
   }
 
   /// Translation for "welcome"
-  /// Value: "Welcome to the Example App"
+  /// Value: "Welcome to Fluent Localization 2.0"
   String get welcome => _context.tr('welcome');
 
+  /// Translation for "fallback_only"
+  /// Value: "This text comes from fallbackLocale (en) when missing in es."
+  String get fallbackOnly => _context.tr('fallback_only');
+
+  /// Translation for "items"
+  /// Value: "{count} items in cart"
+  String items({required num count}) {
+    return _context.trPlural('items', count);
+  }
+
   /// Translation for "home.title"
-  /// Value: "Home Page"
+  /// Value: "Fluent Localization 2.0"
   String get homeTitle => _context.tr('home.title');
 
   /// Translation for "home.description"
-  /// Value: "This is a type-safe localization example"
+  /// Value: "Plurals, fallback locales, and dynamic switching"
   String get homeDescription => _context.tr('home.description');
 }
