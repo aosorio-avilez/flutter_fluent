@@ -139,9 +139,11 @@ void main() {
     final captured = verify(() => requestHandler.resolve(captureAny()))
         .captured;
     final cachedResponse = captured.first as Response<dynamic>;
-    final cachedMap = cachedResponse.data as Map<dynamic, dynamic>;
+    expect(cachedResponse.data, isA<Map<String, dynamic>>());
+    final cachedMap = cachedResponse.data as Map<String, dynamic>;
 
-    expect((cachedMap['user'] as Map)['name'], 'Alice');
+    expect(cachedMap['user'], isA<Map<String, dynamic>>());
+    expect((cachedMap['user'] as Map<String, dynamic>)['name'], 'Alice');
     expect(cachedMap['roles'], ['admin']);
   });
 }

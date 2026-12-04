@@ -1,10 +1,13 @@
+import 'dart:math' as math;
+
 import 'package:dio/dio.dart';
 import 'package:fluent_networking_api/fluent_networking_api.dart';
 
 /// Interceptor that retries a failed request based on the [RetryConfig].
 class NetworkingRetryInterceptor extends Interceptor {
   /// Creates a [NetworkingRetryInterceptor].
-  new({required this.dio, this.globalRetryConfig});
+  new({required this.dio, this.globalRetryConfig, math.Random? random})
+    : _random = random ?? math.Random();
 
   /// The [Dio] instance used to re-issue the request.
   final Dio dio;
@@ -12,6 +15,8 @@ class NetworkingRetryInterceptor extends Interceptor {
   /// The global retry configuration to use if no per-request
   /// configuration is provided.
   final RetryConfig? globalRetryConfig;
+
+  final math.Random _random;
 
   /// Key used to store the [RetryConfig] in [RequestOptions.extra].
   static const extraRetryConfig = 'retry_config';
@@ -30,7 +35,7 @@ class NetworkingRetryInterceptor extends Interceptor {
     final perRequestConfig = options.extra[extraRetryConfig] as RetryConfig?;
     final retryConfig = perRequestConfig ?? globalRetryConfig;
 
-    if (retryConfig == null || !_shouldRetry(err)) {
+    if (retryConfig == null || !_shouldRetry(err, retryConfig)) {
       return super.onError(err, handler);
     }
 
@@ -59,33 +64,65 @@ class NetworkingRetryInterceptor extends Interceptor {
 
     while (currentRetryCount < retryConfig.maxRetries) {
       currentRetryCount++;
-      // Mark the request as being retried to avoid recursive retries
       options.extra[_extraRetryCount] = currentRetryCount;
 
-      await Future<void>.delayed(retryConfig.retryInterval);
+      final delay = _computeDelay(lastError, retryConfig, currentRetryCount);
+      await Future<void>.delayed(delay);
 
       try {
         final response = await dio.fetch<dynamic>(options);
         return handler.resolve(response);
       } on DioException catch (e) {
         lastError = e;
-        if (!_shouldRetry(e)) {
+        if (!_shouldRetry(e, retryConfig)) {
           break;
         }
       }
     }
 
-    // If all retries failed, propagate the last error
     return super.onError(lastError, handler);
   }
 
-  bool _shouldRetry(DioException err) {
-    // Retry on timeouts, connection errors or server errors (5xx)
+  Duration _computeDelay(DioException err, RetryConfig config, int attempt) {
+    if (config.respectRetryAfter && err.response?.statusCode == 429) {
+      final header = err.response?.headers.value('retry-after');
+      final seconds = header != null ? int.tryParse(header.trim()) : null;
+      if (seconds != null && seconds >= 0) {
+        return Duration(seconds: seconds);
+      }
+    }
+
+    var baseMs = config.retryInterval.inMilliseconds;
+    if (config.exponentialBackoff && attempt > 1) {
+      final factor = 1 << math.min(attempt - 1, 10);
+      baseMs = baseMs * factor;
+    }
+
+    final maxMs = config.maxRetryInterval?.inMilliseconds;
+    if (maxMs != null && baseMs > maxMs) {
+      baseMs = maxMs;
+    }
+
+    if (config.useJitter && baseMs > 0) {
+      final jitter = (_random.nextDouble() * 0.5) * baseMs;
+      baseMs = (baseMs + jitter).round();
+      if (maxMs != null && baseMs > maxMs) {
+        baseMs = maxMs;
+      }
+    }
+
+    return Duration(milliseconds: baseMs);
+  }
+
+  bool _shouldRetry(DioException err, RetryConfig config) {
+    final statusCode = err.response?.statusCode ?? 0;
+    final isRetryableStatus =
+        statusCode >= 500 || (config.respectRetryAfter && statusCode == 429);
+
     return err.type == DioExceptionType.connectionTimeout ||
         err.type == DioExceptionType.sendTimeout ||
         err.type == DioExceptionType.receiveTimeout ||
         err.type == DioExceptionType.connectionError ||
-        (err.type == DioExceptionType.badResponse &&
-            (err.response?.statusCode ?? 0) >= 500);
+        (err.type == DioExceptionType.badResponse && isRetryableStatus);
   }
 }

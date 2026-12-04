@@ -17,6 +17,7 @@ void main() {
   setUpAll(() {
     registerFallbackValue(RequestOptions());
     registerFallbackValue(DioException(requestOptions: RequestOptions()));
+    registerFallbackValue(Response<dynamic>(requestOptions: RequestOptions()));
   });
 
   setUp(() {
@@ -187,5 +188,46 @@ void main() {
       verifyNever(() => mockDio.fetch<dynamic>(any()));
       verify(() => mockHandler.next(error)).called(1);
     });
+
+    test(
+      'should retry 429 with Retry-After and exponential backoff + jitter',
+      () async {
+        final options = RequestOptions(path: 'rate-limited');
+        options.extra[NetworkingRetryInterceptor.extraRetryConfig] =
+            const RetryConfig(
+              maxRetries: 2,
+              retryInterval: Duration(milliseconds: 1),
+              exponentialBackoff: true,
+              maxRetryInterval: Duration(milliseconds: 5),
+              useJitter: true,
+            );
+
+        final error = DioException(
+          requestOptions: options,
+          type: DioExceptionType.badResponse,
+          response: Response<dynamic>(
+            requestOptions: options,
+            statusCode: 429,
+            headers: Headers.fromMap({
+              'retry-after': ['0'],
+            }),
+          ),
+        );
+
+        when(() => mockDio.fetch<dynamic>(any())).thenAnswer(
+          (_) async => Response<dynamic>(
+            requestOptions: options,
+            statusCode: 200,
+            data: 'ok',
+          ),
+        );
+        when(() => mockHandler.resolve(any())).thenAnswer((_) async {});
+
+        await interceptor.onError(error, mockHandler);
+
+        verify(() => mockDio.fetch<dynamic>(options)).called(1);
+        verify(() => mockHandler.resolve(any())).called(1);
+      },
+    );
   });
 }
