@@ -9,6 +9,7 @@ void main() async {
       environment: DevEnvironment(),
       availableEnvironments: [
         DevEnvironment(),
+        QaEnvironment(),
         StagingEnvironment(),
         ProdEnvironment(),
       ],
@@ -80,10 +81,13 @@ class HomePage extends StatelessWidget {
                 final api = Fluent.get<EnvironmentApi>();
                 final isSearchV2 = api.isFeatureEnabled('search_v2');
                 final isPaymentV2 = api.isFeatureEnabled('payment_v2');
+                final currentUrl = api.getValue('url', defaultValue: 'N/A');
 
                 return Column(
                   children: [
                     Text("Current Environment: ${environment.name}"),
+                    const SizedBox(height: 8),
+                    Text("Base URL: $currentUrl"),
                     const SizedBox(height: 16),
                     Text(
                       "Search V2 Feature: ${isSearchV2 ? 'ENABLED' : 'DISABLED'}",

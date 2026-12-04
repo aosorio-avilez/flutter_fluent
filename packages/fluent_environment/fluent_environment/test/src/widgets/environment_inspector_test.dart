@@ -28,6 +28,9 @@ void main() {
     when(() => mockApi.environmentNotifier).thenReturn(ValueNotifier(mockEnv));
     when(() => mockApi.availableEnvironments).thenReturn([mockEnv]);
     when(() => mockApi.registeredActions).thenReturn([]);
+    when(() => mockApi.featureOverrides).thenReturn(const {});
+    when(() => mockApi.valueOverrides).thenReturn(const {});
+    when(() => mockApi.effectiveValues).thenAnswer((_) => mockEnv.values);
   });
 
   testWidgets('should display environment details', (tester) async {
@@ -298,5 +301,78 @@ void main() {
 
     // Assert
     expect(actionTapped, isTrue);
+  });
+
+  testWidgets('should filter features and values via search bar', (
+    tester,
+  ) async {
+    when(() => mockEnv.features)
+        .thenReturn({'search_v2': true, 'payment_v2': false});
+    when(() => mockEnv.values)
+        .thenReturn({'api_url': 'https://api.example.com', 'timeout': '30'});
+    when(() => mockApi.isFeatureEnabled('search_v2')).thenReturn(true);
+    when(() => mockApi.isFeatureEnabled('payment_v2')).thenReturn(false);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(splashFactory: NoSplash.splashFactory),
+        home: Scaffold(body: EnvironmentInspector(environmentApi: mockApi)),
+      ),
+    );
+
+    expect(find.text('search_v2'), findsOneWidget);
+    expect(find.text('payment_v2'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'timeout');
+    await tester.pump();
+
+    expect(find.text('30'), findsOneWidget);
+    expect(find.text('api_url'), findsNothing);
+    expect(find.text('search_v2'), findsNothing);
+
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pump();
+
+    expect(find.text('api_url'), findsOneWidget);
+    expect(find.text('search_v2'), findsOneWidget);
+  });
+
+  testWidgets('should display override badges and edit/reset value overrides', (
+    tester,
+  ) async {
+    when(() => mockEnv.values).thenReturn({'api_url': 'https://custom.dev'});
+    when(() => mockApi.valueOverrides)
+        .thenReturn({'api_url': 'https://custom.dev'});
+    when(() => mockApi.setValueOverride(any(), any())).thenReturn(null);
+    when(() => mockApi.removeValueOverride(any())).thenReturn(null);
+    when(() => mockApi.clearOverrides()).thenReturn(null);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(splashFactory: NoSplash.splashFactory),
+        home: Scaffold(body: EnvironmentInspector(environmentApi: mockApi)),
+      ),
+    );
+
+    expect(find.text('OVERRIDDEN'), findsOneWidget);
+    expect(find.text('Reset Overrides'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Override "api_url"'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).last, 'https://new.dev');
+    await tester.tap(find.text('Apply'));
+    await tester.pumpAndSettle();
+
+    verify(() => mockApi.setValueOverride('api_url', 'https://new.dev'))
+        .called(1);
+
+    await tester.tap(find.byTooltip('Reset "api_url" override'));
+    await tester.pump();
+    verify(() => mockApi.removeValueOverride('api_url')).called(1);
+
+    await tester.tap(find.text('Reset Overrides'));
+    await tester.pump();
+    verify(() => mockApi.clearOverrides()).called(1);
   });
 }

@@ -4,11 +4,10 @@ import 'package:fluent_environment_api/fluent_environment_api.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A widget that displays the details of the current environment.
-///
-/// It shows the environment's name, type, color, and all configuration values
-/// defined in [Environment.values].
-class EnvironmentInspector extends StatelessWidget {
+/// A widget that displays the details of the current environment, including
+/// environment switching, runtime feature flag toggles, custom QA actions,
+/// search filtering, and live configuration value overrides.
+class EnvironmentInspector extends StatefulWidget {
   /// Creates an [EnvironmentInspector].
   const new({
     required this.environmentApi,
@@ -27,21 +26,73 @@ class EnvironmentInspector extends StatelessWidget {
   final String noValuesLabel;
 
   @override
+  State<EnvironmentInspector> createState() => _EnvironmentInspectorState();
+}
+
+class _EnvironmentInspectorState extends State<EnvironmentInspector> {
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _showEditValueDialog(
+    BuildContext context,
+    String key,
+    String currentValue,
+  ) async {
+    final result = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) =>
+          _OverrideValueDialog(configKey: key, initialValue: currentValue),
+    );
+
+    if (result != null) {
+      unawaited(HapticFeedback.lightImpact());
+      widget.environmentApi.setValueOverride(key, result);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
     return SafeArea(
       child: ValueListenableBuilder<Environment>(
-        valueListenable: environmentApi.environmentNotifier,
+        valueListenable: widget.environmentApi.environmentNotifier,
         builder: (context, environment, _) {
           final sensitiveKeys = environment.sensitiveKeys
               .map((e) => e.toLowerCase())
               .toSet();
-          final availableEnvironments = environmentApi.availableEnvironments;
-          final registeredActions = environmentApi.registeredActions;
-          final featureKeys = environment.features.keys.toList();
-          final valueEntries = environment.values.entries.toList();
+          final availableEnvironments =
+              widget.environmentApi.availableEnvironments;
+          final registeredActions = widget.environmentApi.registeredActions;
+          final featureOverrides = widget.environmentApi.featureOverrides;
+          final valueOverrides = widget.environmentApi.valueOverrides;
+          final effectiveValues = widget.environmentApi.effectiveValues;
+
+          final query = _searchQuery.trim().toLowerCase();
+          final allFeatureKeys = <String>{
+            ...environment.features.keys,
+            ...featureOverrides.keys,
+          };
+          final featureKeys = allFeatureKeys
+              .where((k) => query.isEmpty || k.toLowerCase().contains(query))
+              .toList();
+          final valueEntries = effectiveValues.entries
+              .where(
+                (e) =>
+                    query.isEmpty ||
+                    e.key.toLowerCase().contains(query) ||
+                    e.value.toLowerCase().contains(query),
+              )
+              .toList();
+          final hasOverrides =
+              featureOverrides.isNotEmpty || valueOverrides.isNotEmpty;
           final maxHeight = MediaQuery.sizeOf(context).height * 0.85;
 
           return Container(
@@ -102,7 +153,53 @@ class EnvironmentInspector extends StatelessWidget {
                       ),
                     ],
                   ),
+                  if (hasOverrides) ...[
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: TextButton.icon(
+                        onPressed: () {
+                          unawaited(HapticFeedback.lightImpact());
+                          widget.environmentApi.clearOverrides();
+                        },
+                        icon: const Icon(Icons.restore, size: 18),
+                        label: const Text('Reset Overrides'),
+                      ),
+                    ),
+                  ],
                   const Divider(height: 24),
+                  if (allFeatureKeys.isNotEmpty ||
+                      effectiveValues.isNotEmpty) ...[
+                    TextField(
+                      controller: _searchController,
+                      onChanged: (value) {
+                        setState(() {
+                          _searchQuery = value;
+                        });
+                      },
+                      decoration: InputDecoration(
+                        hintText: 'Search features or values...',
+                        prefixIcon: const Icon(Icons.search, size: 20),
+                        suffixIcon: _searchQuery.isNotEmpty
+                            ? IconButton(
+                                icon: const Icon(Icons.clear, size: 18),
+                                tooltip: 'Clear search',
+                                onPressed: () {
+                                  _searchController.clear();
+                                  setState(() {
+                                    _searchQuery = '';
+                                  });
+                                },
+                              )
+                            : null,
+                        isDense: true,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   if (availableEnvironments.length > 1) ...[
                     Text(
                       'Available Environments',
@@ -137,7 +234,7 @@ class EnvironmentInspector extends StatelessWidget {
                             onSelected: (selected) {
                               if (selected) {
                                 unawaited(HapticFeedback.lightImpact());
-                                environmentApi.updateEnvironment(env);
+                                widget.environmentApi.updateEnvironment(env);
                               }
                             },
                           );
@@ -160,19 +257,34 @@ class EnvironmentInspector extends StatelessWidget {
                       itemCount: featureKeys.length,
                       itemBuilder: (context, index) {
                         final key = featureKeys[index];
-                        final isEnabled = environmentApi.isFeatureEnabled(key);
+                        final isEnabled = widget.environmentApi
+                            .isFeatureEnabled(key);
+                        final isOverridden = featureOverrides.containsKey(key);
 
                         return SwitchListTile(
-                          title: Text(
-                            key,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
+                          title: Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  key,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                              if (isOverridden) ...[
+                                const SizedBox(width: 8),
+                                _OverrideBadge(colorScheme: colorScheme),
+                              ],
+                            ],
                           ),
                           value: isEnabled,
                           onChanged: (value) {
                             unawaited(HapticFeedback.lightImpact());
-                            environmentApi.setFeatureFlag(key, value: value);
+                            widget.environmentApi.setFeatureFlag(
+                              key,
+                              value: value,
+                            );
                           },
                           contentPadding: EdgeInsets.zero,
                           dense: true,
@@ -227,7 +339,7 @@ class EnvironmentInspector extends StatelessWidget {
                     const Divider(height: 24),
                   ],
                   Text(
-                    configValuesLabel,
+                    widget.configValuesLabel,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -236,7 +348,7 @@ class EnvironmentInspector extends StatelessWidget {
                   if (valueEntries.isEmpty)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 24),
-                      child: Center(child: Text(noValuesLabel)),
+                      child: Center(child: Text(widget.noValuesLabel)),
                     )
                   else
                     ListView.separated(
@@ -252,6 +364,7 @@ class EnvironmentInspector extends StatelessWidget {
                         final isSensitive = sensitiveKeys.contains(
                           key.toLowerCase(),
                         );
+                        final isOverridden = valueOverrides.containsKey(key);
                         final stringValue = isSensitive
                             ? '***REDACTED***'
                             : value;
@@ -264,13 +377,25 @@ class EnvironmentInspector extends StatelessWidget {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
-                                      key,
-                                      style: theme.textTheme.bodySmall
-                                          ?.copyWith(
-                                            color: colorScheme.secondary,
-                                            fontWeight: FontWeight.bold,
+                                    Row(
+                                      children: [
+                                        Flexible(
+                                          child: Text(
+                                            key,
+                                            style: theme.textTheme.bodySmall
+                                                ?.copyWith(
+                                                  color: colorScheme.secondary,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
                                           ),
+                                        ),
+                                        if (isOverridden) ...[
+                                          const SizedBox(width: 8),
+                                          _OverrideBadge(
+                                            colorScheme: colorScheme,
+                                          ),
+                                        ],
+                                      ],
                                     ),
                                     const SizedBox(height: 2),
                                     Semantics(
@@ -291,7 +416,32 @@ class EnvironmentInspector extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                              if (!isSensitive)
+                              if (!isSensitive) ...[
+                                if (isOverridden)
+                                  IconButton(
+                                    icon: const Icon(
+                                      Icons.restart_alt,
+                                      size: 20,
+                                    ),
+                                    tooltip: 'Reset "$key" override',
+                                    onPressed: () {
+                                      unawaited(HapticFeedback.lightImpact());
+                                      widget.environmentApi.removeValueOverride(
+                                        key,
+                                      );
+                                    },
+                                  ),
+                                IconButton(
+                                  icon: const Icon(Icons.edit, size: 20),
+                                  tooltip: 'Override "$key"',
+                                  onPressed: () => unawaited(
+                                    _showEditValueDialog(
+                                      context,
+                                      key,
+                                      stringValue,
+                                    ),
+                                  ),
+                                ),
                                 IconButton(
                                   icon: const Icon(Icons.copy_all, size: 20),
                                   tooltip: 'Copy "$key" to clipboard',
@@ -316,6 +466,7 @@ class EnvironmentInspector extends StatelessWidget {
                                     }
                                   },
                                 ),
+                              ],
                             ],
                           ),
                         );
@@ -327,6 +478,82 @@ class EnvironmentInspector extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+class _OverrideBadge extends StatelessWidget {
+  const new({required this.colorScheme});
+
+  final ColorScheme colorScheme;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: colorScheme.primaryContainer,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        'OVERRIDDEN',
+        style: TextStyle(
+          fontSize: 9,
+          fontWeight: FontWeight.bold,
+          color: colorScheme.onPrimaryContainer,
+        ),
+      ),
+    );
+  }
+}
+
+class _OverrideValueDialog extends StatefulWidget {
+  const new({required this.configKey, required this.initialValue});
+
+  final String configKey;
+  final String initialValue;
+
+  @override
+  State<_OverrideValueDialog> createState() => _OverrideValueDialogState();
+}
+
+class _OverrideValueDialogState extends State<_OverrideValueDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialValue);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text('Override "${widget.configKey}"'),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        decoration: const InputDecoration(
+          labelText: 'Override value',
+          border: OutlineInputBorder(),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(_controller.text),
+          child: const Text('Apply'),
+        ),
+      ],
     );
   }
 }

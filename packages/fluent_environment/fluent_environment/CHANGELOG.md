@@ -1,3 +1,11 @@
+## 1.0.0
+
+* **FEAT**: Graduated `fluent_environment` to stable `1.0.0` targeting Dart `^3.14.0`, Flutter `>=3.50.0`, and `material_ui: ^1.12.0` (`fluent_sdk: ^1.0.0`, `fluent_environment_api: ^1.0.0`).
+* **FEAT**: Added runtime configuration value overrides (`getValue`, `effectiveValues`, `valueOverrides`, `setValueOverride`, `removeValueOverride`, `clearOverrides`).
+* **FEAT**: Added search/filter bar, live value override dialog, `OVERRIDDEN` badges, and `Reset Overrides` action in `EnvironmentInspector`.
+* **FEAT**: Added optional `EnvironmentStorage` parameter to `EnvironmentModule` for persisting QA environment selections and overrides across restarts.
+* **DOCS**: Enabled `public_member_api_docs`, updated `README.md`, and regenerated `example/` for Flutter `3.50.1`.
+
 ## 0.10.2
 
 * FIX: Export `RegistryExtension` (`registerEnvironmentAction`) from the public `fluent_environment.dart` barrel file.

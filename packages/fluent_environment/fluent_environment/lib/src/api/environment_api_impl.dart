@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fluent_environment/src/registry_extension.dart';
 import 'package:fluent_environment/src/widgets/environment_inspector.dart';
 import 'package:fluent_environment_api/fluent_environment_api.dart';
@@ -5,15 +7,35 @@ import 'package:fluent_sdk/fluent_sdk.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Concrete implementation of [EnvironmentApi].
 class EnvironmentApiImpl extends EnvironmentApi {
-  new(Environment environment, this.availableEnvironments, this.registry)
-    : _environmentNotifier = _EnvironmentNotifier(environment);
+  /// Creates an [EnvironmentApiImpl].
+  new(
+    Environment environment,
+    this.availableEnvironments,
+    this.registry, {
+    this._storage,
+    Map<String, bool> initialFeatureOverrides = const <String, bool>{},
+    Map<String, String> initialValueOverrides = const <String, String>{},
+  }) : _environmentNotifier = _EnvironmentNotifier(environment) {
+    if (initialFeatureOverrides.isNotEmpty) {
+      _featureOverrides.addAll(initialFeatureOverrides);
+    }
+    if (initialValueOverrides.isNotEmpty) {
+      _valueOverrides.addAll(initialValueOverrides);
+    }
+  }
 
   final _EnvironmentNotifier _environmentNotifier;
+  final EnvironmentStorage? _storage;
+
+  /// The [Registry] used to resolve registered actions and reset services.
   final Registry registry;
-  final List<void Function()> _resetters = [];
-  final Map<String, bool> _featureOverrides = {};
-  final List<EnvironmentAction> _actions = [];
+
+  final List<void Function()> _resetters = <void Function()>[];
+  final Map<String, bool> _featureOverrides = <String, bool>{};
+  final Map<String, String> _valueOverrides = <String, String>{};
+  final List<EnvironmentAction> _actions = <EnvironmentAction>[];
 
   @override
   final List<Environment> availableEnvironments;
@@ -27,9 +49,16 @@ class EnvironmentApiImpl extends EnvironmentApi {
   @override
   void updateEnvironment(Environment environment) {
     _featureOverrides.clear();
+    _valueOverrides.clear();
     _environmentNotifier.value = environment;
-    for (final reset in _resetters) {
-      reset();
+    _resetDependentServices();
+    final storage = _storage;
+    if (storage != null) {
+      unawaited(
+        Future.value(storage.writeSelectedEnvironmentName(environment.name)),
+      );
+      unawaited(Future.value(storage.writeFeatureOverrides(const {})));
+      unawaited(Future.value(storage.writeValueOverrides(const {})));
     }
   }
 
@@ -63,6 +92,76 @@ class EnvironmentApiImpl extends EnvironmentApi {
   void setFeatureFlag(String key, {required bool value}) {
     _featureOverrides[key] = value;
     _environmentNotifier.refresh();
+    final storage = _storage;
+    if (storage != null) {
+      unawaited(Future.value(storage.writeFeatureOverrides(featureOverrides)));
+    }
+  }
+
+  @override
+  Map<String, bool> get featureOverrides =>
+      Map<String, bool>.unmodifiable(_featureOverrides);
+
+  @override
+  String? getValue(String key, {String? defaultValue}) {
+    return _valueOverrides[key] ?? environment.values[key] ?? defaultValue;
+  }
+
+  @override
+  Map<String, String> get effectiveValues {
+    return Map<String, String>.unmodifiable(<String, String>{
+      ...environment.values,
+      ..._valueOverrides,
+    });
+  }
+
+  @override
+  Map<String, String> get valueOverrides =>
+      Map<String, String>.unmodifiable(_valueOverrides);
+
+  @override
+  void setValueOverride(String key, String value) {
+    _valueOverrides[key] = value;
+    _environmentNotifier.refresh();
+    _resetDependentServices();
+    final storage = _storage;
+    if (storage != null) {
+      unawaited(Future.value(storage.writeValueOverrides(valueOverrides)));
+    }
+  }
+
+  @override
+  void removeValueOverride(String key) {
+    if (_valueOverrides.remove(key) == null) return;
+    _environmentNotifier.refresh();
+    _resetDependentServices();
+    final storage = _storage;
+    if (storage != null) {
+      unawaited(Future.value(storage.writeValueOverrides(valueOverrides)));
+    }
+  }
+
+  @override
+  void clearOverrides() {
+    if (_featureOverrides.isEmpty && _valueOverrides.isEmpty) return;
+    final hadValueOverrides = _valueOverrides.isNotEmpty;
+    _featureOverrides.clear();
+    _valueOverrides.clear();
+    _environmentNotifier.refresh();
+    if (hadValueOverrides) {
+      _resetDependentServices();
+    }
+    final storage = _storage;
+    if (storage != null) {
+      unawaited(Future.value(storage.writeFeatureOverrides(const {})));
+      unawaited(Future.value(storage.writeValueOverrides(const {})));
+    }
+  }
+
+  void _resetDependentServices() {
+    for (final reset in _resetters) {
+      reset();
+    }
   }
 
   @override

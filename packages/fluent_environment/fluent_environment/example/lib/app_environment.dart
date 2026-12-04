@@ -22,6 +22,27 @@ class DevEnvironment extends Environment {
   EnvironmentType get type => EnvironmentType.dev;
 }
 
+class QaEnvironment extends Environment {
+  @override
+  String get name => "QA";
+
+  @override
+  Color get color => Colors.purple;
+
+  @override
+  Map<String, String> get values => {
+    'url': 'https://qa-api.example.com',
+    'api_key': 'qa-key-000',
+    'timeout_seconds': '30',
+  };
+
+  @override
+  Map<String, bool> get features => {'search_v2': true, 'payment_v2': true};
+
+  @override
+  EnvironmentType get type => EnvironmentType.qa;
+}
+
 class StagingEnvironment extends Environment {
   @override
   String get name => "Staging";

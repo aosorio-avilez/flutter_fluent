@@ -1,3 +1,11 @@
+## 1.0.0
+
+* **FEAT**: Graduated `fluent_environment_api` to stable `1.0.0` targeting Dart `^3.14.0` and Flutter `>=3.50.0`.
+* **FEAT**: Added `EnvironmentType.qa` and `EnvironmentType.uat` with `isQa` / `isUat` helpers.
+* **FEAT**: Added type-safe readers (`EnvironmentValuesExt` and `EnvironmentApiTypedExt`: `getString`, `requireValue`, `getInt`, `getDouble`, `getBool`, `getUri`).
+* **FEAT**: Added runtime configuration value override methods (`getValue`, `effectiveValues`, `valueOverrides`, `setValueOverride`, `removeValueOverride`, `clearOverrides`, `featureOverrides`) and `EnvironmentStorage` persistence contract.
+* **DOCS**: Switched from deprecated `flutter/material.dart` to `flutter/widgets.dart`, enabled `public_member_api_docs`, added `example/main.dart`, and updated `README.md`.
+
 ## 0.7.1
 
 * FIX: Use `Object.hash(name, type)` in `Environment.hashCode`.
