@@ -8,7 +8,7 @@ environment:
   sdk: '^3.14.0'
 
 dependencies:
-  fluent_sdk: ^0.8.1
+  fluent_sdk: ^1.0.0
   fluent_networking_api: ^0.5.1
   fluent_logger_api: ^0.0.5
   dio: ^5.9.1

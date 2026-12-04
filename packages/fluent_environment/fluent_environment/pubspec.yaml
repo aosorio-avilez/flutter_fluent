@@ -12,7 +12,7 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.12.0
-  fluent_sdk: ^0.8.1
+  fluent_sdk: ^1.0.0
   fluent_environment_api: ^0.7.1
 
 dev_dependencies:

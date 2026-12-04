@@ -135,5 +135,29 @@ void main() {
           disposingFunction: (_) => Future<void>.delayed(Duration.zero),
         );
     });
+
+    test(
+      'registerSingleton and registerLazySingleton invoke dispose callback',
+      () async {
+        var singletonDisposed = false;
+        var lazyDisposed = false;
+
+        registry
+          ..registerSingleton<TestClass>(
+            (_) => TestClass(),
+            dispose: (_) => singletonDisposed = true,
+          )
+          ..registerLazySingleton<TestClass2>(
+            (_) => TestClass2(),
+            dispose: (_) => lazyDisposed = true,
+          )
+          ..get<TestClass2>()
+          ..unregister<TestClass>()
+          ..unregister<TestClass2>();
+
+        expect(singletonDisposed, isTrue);
+        expect(lazyDisposed, isTrue);
+      },
+    );
   });
 }
