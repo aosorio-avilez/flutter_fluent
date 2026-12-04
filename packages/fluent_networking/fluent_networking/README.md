@@ -1,104 +1,61 @@
-## fluent_networking
-Package that provides a simple way to make http requests
+# fluent_networking
 
-## Getting Started
+Robust HTTP networking for Fluent SDK powered by `Dio`, featuring typed
+decoders, exponential backoff retries with jitter and `429 Retry-After`,
+LRU caching, and queued `401` token refresh.
 
-### Add dependencies
+## Features (1.0.0)
+
+- **Typed `decoder` & Functional `ResponseResult<T>`**: Decode JSON payloads directly into models and handle results with `when`, `fold`, `map`, `dataOrNull`, and `errorOrNull`.
+- **`CancelToken`, `queryParameters`, & `onSendProgress`**: Full request cancellation, query serialization, and upload/download progress tracking.
+- **Cache Control**: `clearCache()` and `invalidateCache(key)` alongside `CacheConfig`.
+- **Resilient Retries**: `RetryConfig` supports `exponentialBackoff`, `maxRetryInterval`, `useJitter`, and `respectRetryAfter` for HTTP `429`.
+- **Queued Auth Refresh (`FluentAuthInterceptor`)**: Serializes concurrent `401` refreshes via Dio's `QueuedInterceptor` and retries failed requests automatically.
+- **Configurable Timeouts & Headers**: `connectTimeout`, `receiveTimeout`, `sendTimeout`, `headers`, and `dioInterceptors` in `NetworkingConfig`.
+
+## Installation
 
 ```yaml
-fluent_networking: ^0.9.0
+dependencies:
+  fluent_networking: ^1.0.0
 ```
 
-### Create networking config
-
-Configure your base URL, global headers, and enable built-in interceptors like Cache, Retry, and Logging.
+## Quick Start
 
 ```dart
-class ApiConfig extends NetworkingConfig {
-  @override
-  String get baseUrl => "https://pokeapi.co/api/v2";
+await Fluent.build([
+  NetworkingModule(
+    config: NetworkingConfig(
+      baseUrl: 'https://api.example.com',
+      connectTimeout: const Duration(seconds: 10),
+      headers: const {'Accept': 'application/json'},
+      retryConfig: const RetryConfig(
+        maxRetries: 3,
+        exponentialBackoff: true,
+        useJitter: true,
+      ),
+      dioInterceptors: [
+        FluentAuthInterceptor(
+          getAccessToken: () async => tokenStore.accessToken,
+          refreshToken: () async => tokenStore.refresh(),
+        ),
+      ],
+    ),
+  ),
+]);
 
-  @override
-  Map<String, String> get headers => {
-    'Content-Type': 'application/json',
-  };
+final api = Fluent.get<NetworkingApi>();
+final cancelToken = CancelToken();
 
-  @override
-  List<Interceptor> get interceptors => [
-    // Automatically retry failed requests (3 times by default)
-    NetworkingRetryInterceptor(),
-    // Cache responses locally
-    NetworkingCacheInterceptor(),
-    // Log requests and responses (with sensitive data redacting)
-    NetworkingLogInterceptor(),
-  ];
-}
-```
-
-### Build module
-
-```dart
-void main() async {
-  await Fluent.build([
-    NetworkingModule(config: ApiConfig()),
-  ]);
-
-  runApp(const MainApp());
-}
-```
-
-### Use it
-
-The API uses `ResponseResult` to force you to handle both success and failure cases safely.
-
-#### GET request
-
-```dart
-final networkingApi = Fluent.get<NetworkingApi>();
-
-final result = await networkingApi.get<Map<String, dynamic>>(
-    "/pokemon/pikachu",
-    queryParams: {"include_details": "true"},
+final result = await api.get<User>(
+  '/users/1',
+  queryParameters: {'include': 'profile'},
+  cancelToken: cancelToken,
+  decoder: (data) => User.fromJson(data as Map<String, dynamic>),
 );
 
-if (result is Success) {
-    print("Data: ${result.data}");
-}
-```
-
-#### POST request
-
-```dart
-final result = await networkingApi.post<Map<String, dynamic>>(
-    "/orders",
-    data: {"product_id": 1, "quantity": 10},
-    headers: {"X-Custom-Header": "Value"},
+result.when(
+  success: (user) => print(user.name),
+  failure: (error) => print('${error.type}: ${error.message}'),
 );
 ```
-
-## Logging & Security
-
-The package includes a `NetworkingLogInterceptor` that automatically formats and logs HTTP requests and responses. It also includes built-in security features to protect sensitive data:
-
-- **Sensitive Key Redacting**: Keys like `password`, `token`, `secret`, `api_key`, `email`, `credit_card`, and `phone_number` are automatically redacted in the logs.
-- **FormData Sanitization**: Sensitive fields in `multipart/form-data` requests are also identified and masked.
-- **Production Safety**: Logging is automatically optimized for production environments.
-
-## Custom Interceptors
-
-You can easily create your own interceptors by extending `NetworkingInterceptor`:
-
-```dart
-class AuthInterceptor extends NetworkingInterceptor {
-  @override
-  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    final token = myAuthService.getToken();
-    options.headers['Authorization'] = 'Bearer $token';
-    handler.next(options);
-  }
-}
-```
-
-## Example
-
-<img src="https://raw.githubusercontent.com/aosorio-avilez/flutter_fluent/main/resources/fluent_networking_example.gif" width="400" />

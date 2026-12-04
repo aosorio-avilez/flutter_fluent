@@ -13,6 +13,11 @@ void main() {
 
     when(() => config.baseUrl).thenReturn('https://api.test');
     when(() => config.interceptors).thenReturn([]);
+    when(() => config.dioInterceptors).thenReturn([]);
+    when(() => config.connectTimeout).thenReturn(const Duration(seconds: 15));
+    when(() => config.receiveTimeout).thenReturn(const Duration(seconds: 15));
+    when(() => config.sendTimeout).thenReturn(null);
+    when(() => config.headers).thenReturn({});
     when(() => config.enableLog).thenReturn(true);
     when(() => config.enableCurlLog).thenReturn(false);
     when(() => config.sensitiveHeaders).thenReturn({});

@@ -1,5 +1,18 @@
-## fluent_networking_api
+# fluent_networking_api
 
-A common interface for the [`fluent_networking`](https://github.com/aosorio-avilez/flutter_fluent/tree/main/packages/fluent_networking/fluent_networking) package.
+Core networking contracts, typed `ResponseResult` algebraic types, and
+retry/cache configurations for the Fluent SDK ecosystem.
 
-This interface allows platform-specific implementations of the fluent_networking package
+## Features (1.0.0)
+
+- **`NetworkingApi`**: Abstract HTTP client contract with `queryParameters`, `cancelToken`, `onSendProgress`, typed `decoder`, `clearCache()`, and `invalidateCache(key)`.
+- **`ResponseResult<T>` & `HttpErrorType`**: Sealed `Success<T>` / `Failure<T>` with `equatable: ^3.0.0` (`runtimeType` in `props`), `HttpErrorType`, and functional helpers (`when`, `fold`, `map`, `isSuccess`, `isFailure`, `dataOrNull`, `errorOrNull`).
+- **`RetryConfig`**: Configurable `maxRetries`, `retryInterval`, `exponentialBackoff`, `maxRetryInterval`, `useJitter`, and `respectRetryAfter` (`429`).
+- **`CacheConfig`**: Per-request cache `duration`, `forceRefresh`, and custom `key`.
+
+## Installation
+
+```yaml
+dependencies:
+  fluent_networking_api: ^1.0.0
+```

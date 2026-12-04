@@ -1,20 +1,27 @@
 name: fluent_networking
-description: Package that provides a simple way to make http requests
-version: 0.11.1
+description: Robust HTTP networking for Fluent SDK powered by Dio, featuring typed decoders, exponential backoff retries, LRU caching, and queued auth refresh.
+version: 1.0.0
 resolution: workspace
 repository: https://github.com/aosorio-avilez/flutter_fluent/tree/main/packages/fluent_networking/fluent_networking
+issue_tracker: https://github.com/aosorio-avilez/flutter_fluent/issues
+topics:
+  - networking
+  - http
+  - dio
+  - caching
+  - fluent-sdk
 
 environment:
   sdk: '^3.14.0'
 
 dependencies:
-  fluent_sdk: ^1.0.0
-  fluent_networking_api: ^0.5.1
+  dio: ^5.11.0
+  equatable: ^3.0.0
   fluent_logger_api: ^1.0.0
-  dio: ^5.9.1
-  equatable: ^2.0.8
+  fluent_networking_api: ^1.0.0
+  fluent_sdk: ^1.0.0
 
 dev_dependencies:
+  mocktail: ^1.0.5
   test: ^1.22.0
   very_good_analysis: ^11.0.0
-  mocktail: ^1.0.4

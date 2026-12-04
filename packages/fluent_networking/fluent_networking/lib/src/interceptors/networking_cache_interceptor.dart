@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:dio/dio.dart';
 import 'package:fluent_networking/fluent_networking.dart';
 
 /// A networking interceptor that caches requests and responses.
@@ -13,6 +12,12 @@ class NetworkingCacheInterceptor extends Interceptor {
 
   /// In-memory cache using a LinkedHashMap to maintain insertion order for LRU.
   final Map<String, _CacheEntry> _cache = {};
+
+  /// Clears all cached responses.
+  void clear() => _cache.clear();
+
+  /// Removes a single cached response matching [key].
+  void invalidate(String key) => _cache.remove(key);
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
@@ -80,13 +85,18 @@ class NetworkingCacheInterceptor extends Interceptor {
   }
 
   dynamic _cloneData(dynamic data) {
+    if (data is Map<String, dynamic>) {
+      return <String, dynamic>{
+        for (final entry in data.entries) entry.key: _cloneData(entry.value),
+      };
+    }
     if (data is Map) {
-      return Map<dynamic, dynamic>.fromEntries(
-        data.entries.map((e) => MapEntry(e.key, _cloneData(e.value))),
-      );
+      return <dynamic, dynamic>{
+        for (final entry in data.entries) entry.key: _cloneData(entry.value),
+      };
     }
     if (data is List) {
-      return data.map(_cloneData).toList();
+      return data.map<dynamic>(_cloneData).toList();
     }
     return data;
   }

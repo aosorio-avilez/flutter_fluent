@@ -352,5 +352,61 @@ void main() {
         expect(result.error.message, 'Download Failed');
       });
     });
+
+    group('1.0.0 enhancements', () {
+      test(
+        'decoder transforms response payload and maps HttpErrorType',
+        () async {
+          final cancelToken = CancelToken();
+          when(
+            () => mockDio.get<dynamic>(
+              '/items',
+              queryParameters: {'q': 'abc'},
+              cancelToken: cancelToken,
+              options: any<Options>(named: 'options'),
+            ),
+          ).thenAnswer(
+            (_) async => Response(
+              requestOptions: RequestOptions(path: '/items'),
+              data: {'count': 7},
+              statusCode: 200,
+            ),
+          );
+
+          final ok = await networkingApi.get<int>(
+            '/items',
+            queryParameters: {'q': 'abc'},
+            cancelToken: cancelToken,
+            decoder: (dynamic data) =>
+                (data as Map<String, dynamic>)['count'] as int,
+          );
+          expect(ok.dataOrNull, 7);
+
+          when(
+            () => mockDio.get<dynamic>(
+              '/timeout',
+              queryParameters: any(named: 'queryParameters'),
+              cancelToken: any(named: 'cancelToken'),
+              options: any<Options>(named: 'options'),
+            ),
+          ).thenThrow(
+            DioException(
+              requestOptions: RequestOptions(path: '/timeout'),
+              type: DioExceptionType.connectionTimeout,
+              message: 'Timed out',
+            ),
+          );
+
+          final err = await networkingApi.get<int>('/timeout');
+          expect(err.errorOrNull?.type, HttpErrorType.connectionTimeout);
+        },
+      );
+
+      test('clearCache and invalidateCache delegate safely', () {
+        networkingApi
+          ..invalidateCache('missing_key')
+          ..clearCache();
+      });
+    });
   });
 }

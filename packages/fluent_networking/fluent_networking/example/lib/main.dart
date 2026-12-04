@@ -17,8 +17,16 @@ class MainApp extends StatefulWidget {
   State<MainApp> createState() => _MainAppState();
 }
 
+class _PokemonSummary {
+  const _PokemonSummary({required this.name, required this.url});
+
+  final String name;
+  final String url;
+}
+
 class _MainAppState extends State<MainApp> {
-  late Future<ResponseResult<Map<String, dynamic>>> _future;
+  late Future<ResponseResult<List<_PokemonSummary>>> _future;
+  CancelToken? _cancelToken;
   bool _useCache = true;
 
   @override
@@ -27,12 +35,35 @@ class _MainAppState extends State<MainApp> {
     _fetchPokemon();
   }
 
+  @override
+  void dispose() {
+    _cancelToken?.cancel();
+    super.dispose();
+  }
+
   void _fetchPokemon() {
+    _cancelToken?.cancel();
+    _cancelToken = CancelToken();
     final networkingApi = Fluent.get<NetworkingApi>();
 
     setState(() {
-      _future = networkingApi.get<Map<String, dynamic>>(
-        "/pokemon",
+      _future = networkingApi.get<List<_PokemonSummary>>(
+        '/pokemon',
+        queryParameters: const {'limit': 20},
+        cancelToken: _cancelToken,
+        decoder: (data) {
+          final map = data as Map<String, dynamic>;
+          final results = map['results'] as List<dynamic>? ?? const [];
+          return results
+              .cast<Map<String, dynamic>>()
+              .map(
+                (item) => _PokemonSummary(
+                  name: item['name']?.toString() ?? 'Unknown',
+                  url: item['url']?.toString() ?? '',
+                ),
+              )
+              .toList();
+        },
         cacheConfig: _useCache
             ? const CacheConfig(duration: Duration(minutes: 1))
             : const CacheConfig(forceRefresh: true),
@@ -67,7 +98,7 @@ class _MainAppState extends State<MainApp> {
             ),
           ],
         ),
-        body: FutureBuilder<ResponseResult<Map<String, dynamic>>>(
+        body: FutureBuilder<ResponseResult<List<_PokemonSummary>>>(
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
@@ -75,19 +106,17 @@ class _MainAppState extends State<MainApp> {
             }
 
             if (!snapshot.hasData) {
-              return const Center(child: Text("No data received"));
+              return const Center(child: Text('No data received'));
             }
 
             final result = snapshot.data!;
 
-            return switch (result) {
-              Success(data: final pokemonData) => _PokemonList(
-                data: pokemonData,
-                onRefresh: _fetchPokemon,
-              ),
-              Failure(error: final httpError) => Center(
+            return result.when(
+              success: (items) =>
+                  _PokemonList(items: items, onRefresh: _fetchPokemon),
+              failure: (httpError) => Center(
                 child: Padding(
-                  padding: const EdgeInsets.all(16.0),
+                  padding: const EdgeInsets.all(16),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -98,20 +127,20 @@ class _MainAppState extends State<MainApp> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        "Error ${httpError.code ?? 'Unknown'}",
+                        'Error ${httpError.code ?? httpError.type.name}',
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                       Text(httpError.message),
                       const SizedBox(height: 16),
                       ElevatedButton(
                         onPressed: _fetchPokemon,
-                        child: const Text("Retry"),
+                        child: const Text('Retry'),
                       ),
                     ],
                   ),
                 ),
               ),
-            };
+            );
           },
         ),
         floatingActionButton: FloatingActionButton(
@@ -124,36 +153,31 @@ class _MainAppState extends State<MainApp> {
 }
 
 class _PokemonList extends StatelessWidget {
-  const _PokemonList({required this.data, required this.onRefresh});
+  const _PokemonList({required this.items, required this.onRefresh});
 
-  final Map<String, dynamic> data;
+  final List<_PokemonSummary> items;
   final VoidCallback onRefresh;
 
   @override
   Widget build(BuildContext context) {
-    final results = data["results"] as List<dynamic>? ?? [];
-
-    if (results.isEmpty) {
-      return const Center(child: Text("No Pokemons found"));
+    if (items.isEmpty) {
+      return const Center(child: Text('No Pokemons found'));
     }
 
     return RefreshIndicator(
       onRefresh: () async => onRefresh(),
       child: ListView.separated(
-        itemCount: results.length,
+        itemCount: items.length,
         separatorBuilder: (_, __) => const Divider(height: 1),
         itemBuilder: (context, index) {
-          final pokemon = results[index] as Map<String, dynamic>;
-          final name = pokemon["name"]?.toString() ?? "Unknown";
-          final url = pokemon["url"]?.toString() ?? "";
-
+          final pokemon = items[index];
           return ListTile(
-            leading: CircleAvatar(child: Text(name[0].toUpperCase())),
+            leading: CircleAvatar(child: Text(pokemon.name[0].toUpperCase())),
             title: Text(
-              name.toUpperCase(),
+              pokemon.name.toUpperCase(),
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
-            subtitle: Text(url),
+            subtitle: Text(pokemon.url),
             trailing: const Icon(Icons.chevron_right),
           );
         },

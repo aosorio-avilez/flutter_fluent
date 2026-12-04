@@ -1,16 +1,22 @@
-import 'package:dio/dio.dart';
+import 'package:dio/dio.dart' hide ResponseDecoder;
 import 'package:fluent_networking/fluent_networking.dart';
 import 'package:fluent_networking/src/interceptors/networking_cache_interceptor.dart';
 import 'package:fluent_networking/src/interceptors/networking_retry_interceptor.dart';
 
+/// Default [NetworkingApi] implementation backed by [Dio].
 class NetworkingApiImpl extends NetworkingApi {
-  new(this._httpClient);
+  /// Creates a [NetworkingApiImpl].
+  new(this._httpClient, [this._cacheInterceptor]);
 
   final Dio _httpClient;
+  final NetworkingCacheInterceptor? _cacheInterceptor;
 
   @override
   Future<ResponseResult<T>> get<T>(
     String url, {
+    Map<String, dynamic>? queryParameters,
+    CancelToken? cancelToken,
+    ResponseDecoder<T>? decoder,
     Options? options,
     RetryConfig? retryConfig,
     CacheConfig? cacheConfig,
@@ -18,8 +24,11 @@ class NetworkingApiImpl extends NetworkingApi {
     return _execute(
       () => _httpClient.get<dynamic>(
         url,
+        queryParameters: queryParameters,
+        cancelToken: cancelToken,
         options: _mergeOptions(options, retryConfig, cacheConfig),
       ),
+      decoder: decoder,
     );
   }
 
@@ -27,6 +36,10 @@ class NetworkingApiImpl extends NetworkingApi {
   Future<ResponseResult<T>> post<T>(
     String url, {
     Object? body,
+    Map<String, dynamic>? queryParameters,
+    CancelToken? cancelToken,
+    ProgressCallback? onSendProgress,
+    ResponseDecoder<T>? decoder,
     Options? options,
     RetryConfig? retryConfig,
     CacheConfig? cacheConfig,
@@ -35,8 +48,12 @@ class NetworkingApiImpl extends NetworkingApi {
       () => _httpClient.post<dynamic>(
         url,
         data: body,
+        queryParameters: queryParameters,
+        cancelToken: cancelToken,
+        onSendProgress: onSendProgress,
         options: _mergeOptions(options, retryConfig, cacheConfig),
       ),
+      decoder: decoder,
     );
   }
 
@@ -44,6 +61,10 @@ class NetworkingApiImpl extends NetworkingApi {
   Future<ResponseResult<T>> put<T>(
     String url, {
     Object? body,
+    Map<String, dynamic>? queryParameters,
+    CancelToken? cancelToken,
+    ProgressCallback? onSendProgress,
+    ResponseDecoder<T>? decoder,
     Options? options,
     RetryConfig? retryConfig,
     CacheConfig? cacheConfig,
@@ -52,8 +73,12 @@ class NetworkingApiImpl extends NetworkingApi {
       () => _httpClient.put<dynamic>(
         url,
         data: body,
+        queryParameters: queryParameters,
+        cancelToken: cancelToken,
+        onSendProgress: onSendProgress,
         options: _mergeOptions(options, retryConfig, cacheConfig),
       ),
+      decoder: decoder,
     );
   }
 
@@ -61,6 +86,10 @@ class NetworkingApiImpl extends NetworkingApi {
   Future<ResponseResult<T>> patch<T>(
     String url, {
     Object? body,
+    Map<String, dynamic>? queryParameters,
+    CancelToken? cancelToken,
+    ProgressCallback? onSendProgress,
+    ResponseDecoder<T>? decoder,
     Options? options,
     RetryConfig? retryConfig,
     CacheConfig? cacheConfig,
@@ -69,8 +98,12 @@ class NetworkingApiImpl extends NetworkingApi {
       () => _httpClient.patch<dynamic>(
         url,
         data: body,
+        queryParameters: queryParameters,
+        cancelToken: cancelToken,
+        onSendProgress: onSendProgress,
         options: _mergeOptions(options, retryConfig, cacheConfig),
       ),
+      decoder: decoder,
     );
   }
 
@@ -78,6 +111,9 @@ class NetworkingApiImpl extends NetworkingApi {
   Future<ResponseResult<T>> delete<T>(
     String url, {
     Object? body,
+    Map<String, dynamic>? queryParameters,
+    CancelToken? cancelToken,
+    ResponseDecoder<T>? decoder,
     Options? options,
     RetryConfig? retryConfig,
     CacheConfig? cacheConfig,
@@ -86,8 +122,11 @@ class NetworkingApiImpl extends NetworkingApi {
       () => _httpClient.delete<dynamic>(
         url,
         data: body,
+        queryParameters: queryParameters,
+        cancelToken: cancelToken,
         options: _mergeOptions(options, retryConfig, cacheConfig),
       ),
+      decoder: decoder,
     );
   }
 
@@ -96,6 +135,8 @@ class NetworkingApiImpl extends NetworkingApi {
     String url,
     dynamic savePath, {
     ProgressCallback? onReceiveProgress,
+    Map<String, dynamic>? queryParameters,
+    CancelToken? cancelToken,
     Options? options,
     RetryConfig? retryConfig,
     CacheConfig? cacheConfig,
@@ -105,9 +146,21 @@ class NetworkingApiImpl extends NetworkingApi {
         url,
         savePath,
         onReceiveProgress: onReceiveProgress,
+        queryParameters: queryParameters,
+        cancelToken: cancelToken,
         options: _mergeOptions(options, retryConfig, cacheConfig),
       ),
     );
+  }
+
+  @override
+  void clearCache() {
+    _cacheInterceptor?.clear();
+  }
+
+  @override
+  void invalidateCache(String key) {
+    _cacheInterceptor?.invalidate(key);
   }
 
   Options _mergeOptions(
@@ -135,11 +188,15 @@ class NetworkingApiImpl extends NetworkingApi {
   }
 
   Future<ResponseResult<T>> _execute<T>(
-    Future<Response<dynamic>> Function() call,
-  ) async {
+    Future<Response<dynamic>> Function() call, {
+    ResponseDecoder<T>? decoder,
+  }) async {
     try {
       final response = await call();
       final dynamic data = response.data;
+      if (decoder != null) {
+        return Success<T>(decoder(data));
+      }
       if (data == null && null is T) {
         return Success(null as T);
       }
@@ -162,10 +219,23 @@ class NetworkingApiImpl extends NetworkingApi {
       }
     }
 
+    final type = switch (e.type) {
+      DioExceptionType.badResponse => HttpErrorType.badResponse,
+      DioExceptionType.connectionTimeout => HttpErrorType.connectionTimeout,
+      DioExceptionType.sendTimeout => HttpErrorType.sendTimeout,
+      DioExceptionType.receiveTimeout => HttpErrorType.receiveTimeout,
+      DioExceptionType.connectionError => HttpErrorType.connectionError,
+      DioExceptionType.cancel => HttpErrorType.cancel,
+      DioExceptionType.badCertificate => HttpErrorType.badCertificate,
+      DioExceptionType.transformTimeout => HttpErrorType.receiveTimeout,
+      DioExceptionType.unknown => HttpErrorType.unknown,
+    };
+
     return HttpError(
       code: e.response?.statusCode,
       message: msg,
       data: errorData,
+      type: type,
     );
   }
 }
