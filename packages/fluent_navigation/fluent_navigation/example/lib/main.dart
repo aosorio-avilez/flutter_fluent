@@ -4,7 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 void main() async {
   await Fluent.build([
-    const NavigationModule(initialLocation: "/a"),
+    NavigationModule(
+      initialLocation: '/a',
+      debugLogDiagnostics: true,
+      errorBuilder: (context, state) =>
+          Scaffold(body: Center(child: Text('Not found: ${state.uri}'))),
+    ),
     ExampleModule(),
   ]);
 

@@ -7,32 +7,59 @@ import 'package:fluent_sdk/fluent_sdk.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+/// Default root [GlobalKey<NavigatorState>] used when no custom
+/// `navigatorKey` is provided to [NavigationModule].
 final rootNavigatorKey = GlobalKey<NavigatorState>();
 
-/// Register and build all the fluent navigation dependencies
+/// Registers and configures all Fluent navigation dependencies.
 class NavigationModule extends FluentModule {
+  /// Creates a [NavigationModule].
   const new({
     this.redirect,
+    this.redirectWithState,
+    this.errorBuilder,
+    this.navigatorKey,
+    this.observers = const <NavigatorObserver>[],
     this.initialLocation = '/',
     this.optionURLReflectsImperativeAPIs = true,
     this.refreshListenable,
+    this.debugLogDiagnostics = false,
   });
 
-  /// Callback that allow the app to redirect to a new location.
+  /// Location-only redirect callback. Ignored if [redirectWithState] is set.
   final String? Function(String? location)? redirect;
 
-  /// The initial location of the app
+  /// Full [GoRouter] redirect callback with access to [BuildContext] and
+  /// [GoRouterState].
+  final String? Function(BuildContext context, GoRouterState state)?
+  redirectWithState;
+
+  /// Optional custom error page builder passed to `GoRouter.errorBuilder`.
+  final Widget Function(BuildContext context, GoRouterState state)?
+  errorBuilder;
+
+  /// Optional custom root navigator key. Defaults to [rootNavigatorKey].
+  final GlobalKey<NavigatorState>? navigatorKey;
+
+  /// Additional [NavigatorObserver] instances attached to [GoRouter].
+  final List<NavigatorObserver> observers;
+
+  /// The initial location of the app. Defaults to `'/'`.
   final String initialLocation;
 
-  /// Whether or not the url should reflect the imperative APIs.
+  /// Whether URLs should reflect imperative navigation APIs.
   final bool optionURLReflectsImperativeAPIs;
 
-  /// A listenable that triggers a refresh of the route information.
+  /// A [Listenable] that triggers a route refresh when notified.
   final Listenable? refreshListenable;
+
+  /// Enables [GoRouter] diagnostic logging when `true`.
+  final bool debugLogDiagnostics;
 
   @override
   void onCreate(Registry registry) {
     GoRouter.optionURLReflectsImperativeAPIs = optionURLReflectsImperativeAPIs;
+    final effectiveKey = navigatorKey ?? rootNavigatorKey;
 
     registry
       ..registerLazySingleton<FluentNavigatorObserver>(
@@ -41,11 +68,21 @@ class NavigationModule extends FluentModule {
       ..registerLazySingleton<GoRouter>((it) {
         return GoRouter(
           initialLocation: initialLocation,
-          navigatorKey: rootNavigatorKey,
-          observers: [it<FluentNavigatorObserver>()],
+          navigatorKey: effectiveKey,
+          observers: <NavigatorObserver>[
+            it<FluentNavigatorObserver>(),
+            ...observers,
+          ],
           routes: it<InternalNavigationApi>().getRegisteredRoutes(),
-          redirect: (context, state) => redirect?.call(state.uri.toString()),
+          redirect: (context, state) {
+            if (redirectWithState != null) {
+              return redirectWithState!(context, state);
+            }
+            return redirect?.call(state.uri.toString());
+          },
+          errorBuilder: errorBuilder,
           refreshListenable: refreshListenable,
+          debugLogDiagnostics: debugLogDiagnostics,
         );
       })
       ..registerSingleton<InternalNavigationApi>(InternalNavigationApiImpl.new)
@@ -54,7 +91,7 @@ class NavigationModule extends FluentModule {
       ..registerLazySingleton<NavigationApi>(
         (it) => NavigationApiImpl(
           it<GoRouter>(),
-          rootNavigatorKey,
+          effectiveKey,
           it<FluentNavigatorObserver>(),
         ),
       );

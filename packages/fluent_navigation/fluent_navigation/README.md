@@ -1,153 +1,44 @@
-## fluent_navigation
-Package that provides a simple way to navigate within your app
+# fluent_navigation
 
-## Getting Started
+Declarative and imperative navigation for Flutter powered by `GoRouter`,
+with deep-link location APIs, custom observers, stateful redirects, and modular
+route registration.
 
-### Add dependencies
+## Features (2.0.0)
+
+- **Location & Deep-Link Navigation**: `navigateToLocation`, `pushLocation`, and `replaceLocation` alongside named routes (`navigateTo`, `pushTo`, `replaceWith`).
+- **Extensible `NavigationModule`**: Configure `observers`, `redirectWithState`, `errorBuilder`, `navigatorKey`, and `debugLogDiagnostics`.
+- **Modular Route Registration**: `registry.registerRoute(route)` and `registry.registerRoutes([...])` with debug-time duplicate route name validation.
+- **Reactive Route State**: `currentPath`, `currentLocation`, and `routeListenable`.
+
+## Installation
 
 ```yaml
-fluent_navigation: ^1.10.0
+dependencies:
+  fluent_navigation: ^2.0.0
 ```
 
-### Create pages
+## Quick Start
 
 ```dart
-// Page one (initial)
-class PageOne extends StatelessWidget {
-  const PageOne({super.key});
+await Fluent.build([
+  NavigationModule(
+    initialLocation: '/home',
+    observers: [MyAnalyticsObserver()],
+    redirectWithState: (context, state) {
+      return null;
+    },
+    errorBuilder: (context, state) => NotFoundPage(uri: state.uri),
+    debugLogDiagnostics: true,
+  ),
+  HomeModule(),
+]);
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text("Page one")),
-      body: Center(
-        child: Column(
-          children: [
-            ElevatedButton(
-              onPressed: () async {
-                // Push to registered route two
-                final result = await Fluent.get<NavigationApi>().pushTo("two");
-                if (result != null) {
-                  debugPrint("Result: $result");
-                }
-              },
-              child: const Text("Push to second page"),
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: () {
-                // Navigate with params and query params
-                Fluent.get<NavigationApi>().navigateTo(
-                  "details",
-                  params: {"id": "123"},
-                  queryParams: {"tab": "info"},
-                );
-              },
-              child: const Text("Navigate with parameters"),
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: () {
-                // Replace current route (useful for login flows)
-                Fluent.get<NavigationApi>().replaceWith("home");
-              },
-              child: const Text("Replace with Home"),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// Page two
-class PageTwo extends StatelessWidget {
-  const PageTwo({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text("Page two")),
-      body: Center(
-        child: ElevatedButton(
-          onPressed: () {
-            // Check if can pop before popping
-            if (Fluent.get<NavigationApi>().canPop()) {
-              Fluent.get<NavigationApi>().pop(true);
-            }
-          },
-          child: const Text("Go back to previous page"),
-        ),
-      ),
-    );
-  }
-}
+final nav = Fluent.get<NavigationApi>();
+nav.navigateToLocation('/orders/42?tab=items');
 ```
 
-### Create module and register routes
+## Migration from `1.x` to `2.0.0`
 
-```dart
-class ExampleModule extends FluentModule {
-
-  @override
-  Future<void> onCreate(Registry registry) async {
-    registry
-        // Initial route
-        ..registerRoute(GoRoute(
-          name: "one",
-          path: "/one",
-          builder: (context, state) => const PageOne(),
-        ))
-        // Route with parameters
-        ..registerRoute(GoRoute(
-          name: "details",
-          path: "/details/:id",
-          builder: (context, state) {
-            final id = state.pathParameters["id"];
-            final tab = state.uri.queryParameters["tab"];
-            return DetailsPage(id: id, tab: tab);
-          },
-        ));
-  }
-}
-```
-
-### Build module
-
-```dart
-void main() async {
-  await Fluent.build([
-    NavigationModule(initialLocation: "/one"),
-    ExampleModule(),
-  ]);
-
-  runApp(const MainApp());
-}
-```
-
-### Use it
-```dart
-class App extends StatelessWidget {
-    const App({super.key});
-
-    @override
-    Widget build(BuildContext context) {    
-        final navigationApi = Fluent.get<NavigationApi>();
-        
-        return MaterialApp.router(
-            title: "Fluent Navigation Demo",
-            // The router configuration
-            routerConfig: navigationApi.router,
-            // Access the GlobalKey<NavigatorState> if needed
-            // builder: (context, child) => MyWrapper(
-            //    navigatorKey: navigationApi.navigatorKey,
-            //    child: child!,
-            // ),
-        );
-    }
-}
-```
-
-## Example
-
-<img src="https://raw.githubusercontent.com/aosorio-avilez/flutter_fluent/main/resources/fluent_navigation_example.gif" width="400" />
+- Requires Dart `^3.14.0` and Flutter `>=3.50.0` (compatible with `go_router` `>=17.5.0 <19.0.0`).
+- `fluent_navigation_api` updated to `^2.0.0` (adds `navigateToLocation`, `pushLocation`, `replaceLocation`).

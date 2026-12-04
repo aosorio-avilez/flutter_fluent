@@ -172,7 +172,52 @@ void main() {
     const module = NavigationModule(
       initialLocation: '/home',
       optionURLReflectsImperativeAPIs: false,
+      debugLogDiagnostics: true,
     );
     expect(module, isA<NavigationModule>());
   });
+
+  testWidgets(
+    'NavigationModule supports redirectWithState, errorBuilder, observers, '
+    'and custom navigatorKey',
+    (tester) async {
+      final customKey = GlobalKey<NavigatorState>();
+      final observer = NavigatorObserver();
+
+      await Fluent.build([
+        NavigationModule(
+          navigatorKey: customKey,
+          observers: [observer],
+          redirectWithState: (context, state) {
+            if (state.uri.path == '/old') return '/missing';
+            return null;
+          },
+          errorBuilder: (context, state) =>
+              const Scaffold(key: Key('custom_error')),
+        ),
+      ]);
+      Fluent.mock<FluentRoutes>([
+        GoRoute(
+          name: 'home',
+          path: '/',
+          builder: (context, state) => const Scaffold(key: Key('home')),
+        ),
+      ]);
+
+      final api = Fluent.get<NavigationApi>();
+      expect(api.navigatorKey, same(customKey));
+
+      await tester.pumpWidget(
+        MaterialApp.router(
+          theme: ThemeData(splashFactory: NoSplash.splashFactory),
+          routerConfig: api.router,
+        ),
+      );
+      expect(find.byKey(const Key('home')), findsOneWidget);
+
+      api.navigateToLocation('/old');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('custom_error')), findsOneWidget);
+    },
+  );
 }

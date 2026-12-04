@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fluent_navigation/fluent_navigation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -200,6 +202,25 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.currentLocation, equals('/second?page=2&active=true'));
+  });
+
+  testWidgets('verify navigateToLocation, pushLocation, and replaceLocation', (
+    tester,
+  ) async {
+    await pumpAppRouter(tester);
+
+    final api = Fluent.get<NavigationApi>()
+      ..navigateToLocation('/second?tab=info');
+    await tester.pumpAndSettle();
+    expect(api.currentLocation, equals('/second?tab=info'));
+
+    unawaited(api.pushLocation<void>('/third'));
+    await tester.pumpAndSettle();
+    expect(api.currentPath, equals('/third'));
+
+    unawaited(api.replaceLocation('/first'));
+    await tester.pumpAndSettle();
+    expect(api.currentPath, equals('/first'));
   });
 }
 

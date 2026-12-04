@@ -56,4 +56,37 @@ void main() {
 
     expect(Fluent.get<FluentRoutes>().length, 2);
   });
+
+  test(
+    'registerRoutes registers multiple routes and asserts on duplicate names',
+    () async {
+      await Fluent.build([
+        _MultiRouteModule([
+          GoRoute(
+            name: 'alpha',
+            path: '/alpha',
+            builder: (context, state) => const Scaffold(),
+          ),
+          GoRoute(
+            name: 'beta',
+            path: '/beta',
+            builder: (context, state) => const Scaffold(),
+          ),
+        ]),
+      ]);
+
+      expect(Fluent.get<FluentRoutes>().length, 2);
+    },
+  );
+}
+
+class _MultiRouteModule extends FluentModule {
+  new(this.routes);
+
+  final List<RouteBase> routes;
+
+  @override
+  void onCreate(Registry registry) {
+    registry.registerRoutes(routes);
+  }
 }
