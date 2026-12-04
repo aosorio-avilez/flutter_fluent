@@ -16,8 +16,13 @@ class PageOne extends StatelessWidget {
             child: const Text("Go to Page C"),
           ),
           ElevatedButton(
-            onPressed: () => Fluent.get<NavigationApi>().replaceWith("b"),
-            child: const Text("Replace with Page B"),
+            onPressed: () => Fluent.get<NavigationApi>().replaceWith('b'),
+            child: const Text('Replace with Page B'),
+          ),
+          ElevatedButton(
+            onPressed: () =>
+                Fluent.get<NavigationApi>().navigateToLocation('/b/d'),
+            child: const Text('Deep Link to /b/d'),
           ),
         ],
       ),

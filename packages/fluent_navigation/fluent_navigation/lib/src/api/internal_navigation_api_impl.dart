@@ -1,7 +1,9 @@
 import 'package:fluent_navigation/fluent_navigation.dart';
 import 'package:fluent_navigation/src/api/internal_navigation_api.dart';
 
+/// Default [InternalNavigationApi] reading routes from [Registry] or [Fluent].
 class InternalNavigationApiImpl extends InternalNavigationApi {
+  /// Creates an [InternalNavigationApiImpl].
   const new([this._registry]);
 
   final Registry? _registry;

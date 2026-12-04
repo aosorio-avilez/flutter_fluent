@@ -3,7 +3,9 @@ import 'package:fluent_navigation_api/fluent_navigation_api.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+/// Default [NavigationApi] implementation backed by [GoRouter].
 class NavigationApiImpl extends NavigationApi {
+  /// Creates a [NavigationApiImpl].
   new(this._router, this._navigatorKey, this._observer) {
     _router.routerDelegate.addListener(_onRouterChanged);
   }
@@ -43,6 +45,11 @@ class NavigationApiImpl extends NavigationApi {
   }
 
   @override
+  void navigateToLocation(String location, {Object? extra}) {
+    _router.go(location, extra: extra);
+  }
+
+  @override
   Future<void> replaceWith(
     String routeName, {
     Map<String, String> params = const <String, String>{},
@@ -58,6 +65,11 @@ class NavigationApiImpl extends NavigationApi {
   }
 
   @override
+  Future<void> replaceLocation(String location, {Object? extra}) async {
+    await _router.replace<void>(location, extra: extra);
+  }
+
+  @override
   Future<T?> pushTo<T>(
     String routeName, {
     Map<String, String> params = const <String, String>{},
@@ -70,6 +82,11 @@ class NavigationApiImpl extends NavigationApi {
       pathParameters: params,
       queryParameters: _normalizeQueryParams(queryParams),
     );
+  }
+
+  @override
+  Future<T?> pushLocation<T>(String location, {Object? extra}) {
+    return _router.push<T>(location, extra: extra);
   }
 
   Map<String, dynamic> _normalizeQueryParams(Map<String, dynamic> queryParams) {

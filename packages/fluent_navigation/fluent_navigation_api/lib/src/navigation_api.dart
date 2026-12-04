@@ -1,9 +1,15 @@
 import 'package:flutter/widgets.dart';
 
-/// Interface defined to use the fluent navigation functionalities
+/// Public contract for Fluent navigation operations.
+///
+/// Decouples feature modules from concrete router implementations and supports
+/// both named-route and location/deep-link navigation.
 abstract class NavigationApi {
-  /// Navigate to a named route with optional parameters,
-  /// query parameters and an extra object.
+  /// Creates a [NavigationApi].
+  const new();
+
+  /// Navigates to a named route with optional path [params], [queryParams],
+  /// and an [extra] payload.
   void navigateTo(
     String routeName, {
     Map<String, String> params = const <String, String>{},
@@ -11,10 +17,12 @@ abstract class NavigationApi {
     Object? extra,
   });
 
-  /// Push a named route onto the page stack with optional parameters,
-  /// query parameters and an extra object
-  ///
-  /// And return a Future of of optional T generi type
+  /// Navigates directly to a URI [location] (e.g. `/orders/42?tab=items`),
+  /// replacing the current navigation stack.
+  void navigateToLocation(String location, {Object? extra});
+
+  /// Pushes a named route onto the navigation stack and returns an optional
+  /// result of type [T].
   Future<T?> pushTo<T>(
     String routeName, {
     Map<String, String> params = const <String, String>{},
@@ -22,8 +30,11 @@ abstract class NavigationApi {
     Object? extra,
   });
 
-  /// Replace the current route with a named route with optional parameters,
-  /// query parameters and an extra object.
+  /// Pushes a URI [location] onto the navigation stack and returns an optional
+  /// result of type [T].
+  Future<T?> pushLocation<T>(String location, {Object? extra});
+
+  /// Replaces the current route with a named route.
   Future<void> replaceWith(
     String routeName, {
     Map<String, String> params = const <String, String>{},
@@ -31,31 +42,31 @@ abstract class NavigationApi {
     Object? extra,
   });
 
-  /// Checks if the current route can be popped.
-  ///
-  /// Returns `true` if there is a previous route to pop to, `false` otherwise.
+  /// Replaces the current route with a URI [location].
+  Future<void> replaceLocation(String location, {Object? extra});
+
+  /// Returns `true` if the current route can be popped.
   bool canPop();
 
-  /// Pop the last route off the current screen
-  /// And pass it an optional result.
+  /// Pops the top route off the stack with an optional [result].
   void pop<T>([T? result]);
 
-  /// Pop the routes until the given route name.
+  /// Pops routes until reaching [routeName].
   void popUntil(String routeName);
 
-  /// Get the router configuration
+  /// The [RouterConfig] passed to `MaterialApp.router`.
   RouterConfig<Object> get router;
 
-  /// Get the navigator key
+  /// The root [GlobalKey<NavigatorState>] used by the router.
   GlobalKey<NavigatorState> get navigatorKey;
 
-  /// Returns the current route path without query parameters (e.g. `/stations`).
+  /// The current route path without query parameters (e.g. `/stations`).
   String get currentPath;
 
-  /// Returns the full current navigation location/URI string,
-  /// including query parameters (e.g. `/stations?filter=active`).
+  /// The full current location/URI including query parameters
+  /// (e.g. `/stations?filter=active`).
   String get currentLocation;
 
-  /// A [Listenable] that notifies listeners whenever the current route changes.
+  /// A [Listenable] that notifies listeners whenever the active route changes.
   Listenable get routeListenable;
 }
