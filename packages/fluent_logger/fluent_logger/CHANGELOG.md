@@ -1,3 +1,11 @@
+## 1.0.0
+
+* **FEAT**: Graduated `flutter_fluent_logger` to stable `1.0.0` targeting Dart `^3.14.0` (`fluent_sdk: ^1.0.0`, `fluent_logger_api: ^1.0.0`).
+* **FEAT**: Added `observers` and `minLevel` to `LoggerConfig` so release builds can forward structured `FluentLogRecord`s to telemetry sinks (Crashlytics, Sentry) while keeping `PrettyPrinter` tree-shaken.
+* **FEAT**: Added `InMemoryLogBuffer` for bounded QA log retention.
+* **FEAT**: Added `error` and `metadata` support in `LoggerApiImpl` and `NoOpLoggerApiImpl`.
+* **DOCS**: Enabled `public_member_api_docs`, updated `README.md` and `example/`.
+
 ## 0.7.1
 
 * FIX: Pass `stackTrace` to the proper positional argument (`stackTrace`) of `Loggy.log` in `LoggerApiImpl.logError` and `LoggerApiImpl.logWarning` instead of the `error` argument.

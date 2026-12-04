@@ -1,18 +1,24 @@
 name: flutter_fluent_logger
-description: Package that allows you to print different types of messages in console
-version: 0.7.1
+description: Modular logging implementation with Loggy, release telemetry observers, and in-memory buffer for Flutter.
+version: 1.0.0
 resolution: workspace
 repository: https://github.com/aosorio-avilez/flutter_fluent/tree/main/packages/fluent_logger/fluent_logger
+issue_tracker: https://github.com/aosorio-avilez/flutter_fluent/issues
+topics:
+  - logging
+  - logger
+  - telemetry
+  - loggy
 
 environment:
   sdk: '^3.14.0'
 
 dependencies:
   fluent_sdk: ^1.0.0
-  fluent_logger_api: ^0.0.5
+  fluent_logger_api: ^1.0.0
   loggy: ^2.0.3
 
 dev_dependencies:
   test: ^1.25.2
   very_good_analysis: ^11.0.0
-  mocktail: ^1.0.3
+  mocktail: ^1.0.5
