@@ -161,5 +161,58 @@ void main() {
         contains("String get continueKey => _context.tr('continue');"),
       );
     });
+
+    test('should generate plural methods for plural JSON maps', () async {
+      final file = File('$inputPath/en.json');
+      await file.writeAsString('''
+      {
+        "items": {
+          "zero": "No items",
+          "one": "1 item",
+          "other": "{count} items for {user}"
+        }
+      }
+      ''');
+
+      final generator = LocalizationGenerator(
+        inputPath: inputPath,
+        outputPath: outputPath,
+      );
+
+      await generator.generate();
+
+      final content = await File(outputPath).readAsString();
+      expect(
+        content,
+        contains('String items({required num count, required String user})'),
+      );
+      expect(
+        content,
+        contains(
+          "return _context.trPlural('items', count, args: {'user': user});",
+        ),
+      );
+    });
+
+    test(
+      'validateAll passes when complete and throws on missing keys',
+      () async {
+        await File('$inputPath/en.json').writeAsString('{"a": "A", "b": "B"}');
+        await File('$inputPath/es.json').writeAsString('{"a": "A_es"}');
+
+        final failingGenerator = LocalizationGenerator(
+          inputPath: inputPath,
+          outputPath: outputPath,
+          validateAll: true,
+        );
+
+        await expectLater(failingGenerator.generate(), throwsException);
+
+        await File('$inputPath/es.json')
+            .writeAsString('{"a": "A_es", "b": "B_es"}');
+        await failingGenerator.generate();
+        expect(File(outputPath).existsSync(), isTrue);
+      },
+    );
   });
 }

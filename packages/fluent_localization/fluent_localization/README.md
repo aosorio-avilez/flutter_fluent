@@ -1,107 +1,83 @@
-## fluent_localization
-Package that allows you to set up and use translations in an easy and quick way.
+# fluent_localization
 
-## Getting Started
+Easy, fast JSON-based localization for Flutter with pluralization, per-key
+fallback locales, dynamic locale switching, multi-path dictionary merging, and
+type-safe key generation.
 
-### Add dependencies
+## Features (2.0.0)
+
+- **Real `fallbackLocale` Dictionary**: Missing keys in the active locale automatically fall back per key to `fallbackLocale`.
+- **Pluralization**: `translatePlural`, `context.trPlural`, `translatePluralWithoutContext`, and generated `count` methods from `zero` / `one` / `two` / `other` JSON maps.
+- **Dynamic Locale Switching**: Reactive `localeListenable`, `currentLocale`, and `setLocale(Locale)` without app restarts.
+- **Context-Free Translations**: `translateWithoutContext` and `translatePluralWithoutContext` for services, ViewModels, and notifications.
+- **Multi-Path Merging (`additionalPaths`)**: Merge modular package translation directories in order after `path`.
+- **CLI Generator & Validator**: `dart run fluent_localization:generate --validate-all` verifies key parity across all locale JSON files.
+
+## Installation
 
 ```yaml
-fluent_localization: ^1.9.0
+dependencies:
+  fluent_localization: ^2.0.0
 ```
 
-### Add language folder to Flutter assets
+## Quick Start
 
-```yaml 
-flutter:
-    assets:
-        - "assets/languages/"
+```dart
+await Fluent.build([
+  const LocalizationModule(initialLocale: Locale('en')),
+]);
+
+final api = Fluent.get<LocalizationApi>();
+
+ValueListenableBuilder<Locale?>(
+  valueListenable: api.localeListenable,
+  builder: (context, locale, _) {
+    return MaterialApp(
+      locale: locale,
+      supportedLocales: const [Locale('en'), Locale('es')],
+      localizationsDelegates: api.getDelegates(
+        const [Locale('en'), Locale('es')],
+        defaultLocale: locale,
+        fallbackLocale: const Locale('en'),
+        additionalPaths: const ['packages/auth/assets/languages'],
+      ),
+      home: const HomePage(),
+    );
+  },
+);
 ```
 
-### Create assets files
+### Plurals & Context-Free Usage
 
 ```json
-// assets/languages/en.json
 {
-    "hello": "Hello {name}!",
-    "title": "Welcome"
+  "items": {
+    "zero": "No items",
+    "one": "1 item",
+    "other": "{count} items"
+  }
 }
 ```
 
 ```dart
-void main() async {
-  await Fluent.build([
-    LocalizationModule(
-        defaultLocale: const Locale('en'),
-        supportedLocales: [
-            const Locale('en'),
-            const Locale('es'),
-        ],
-    ),
-  ]);
-  runApp(const App());
-}
+Text(context.trPlural('items', 3)); // "3 items"
+Text(context.loc.items(count: 1));  // "1 item" (generated)
 
-class App extends StatelessWidget {
-    @override
-    Widget build(BuildContext context) {
-        final localizationApi = Fluent.get<LocalizationApi>();
-        
-        return MaterialApp(
-            // Get delegates from the API
-            localizationsDelegates: localizationApi.getDelegates(
-                [const Locale('en'), const Locale('es')],
-            ),
-            supportedLocales: const [
-                Locale('en'),
-                Locale('es'),
-            ],
-            home: const HomePage(),
-        );
-    }
-}
+final message = Fluent.get<LocalizationApi>().translateWithoutContext('welcome');
 ```
 
-## Type-Safe Generation (NEW 🚀)
-
-To avoid using strings keys manually, you can generate type-safe keys using the built-in generator.
-
-### 1. Run the generator
-Run this command in your project root:
+### CLI Generator
 
 ```bash
-fvm dart run fluent_localization:generate [inputPath] [outputPath] [baseLocale]
+dart run fluent_localization:generate \
+  --input=assets/languages \
+  --output=lib/localization_keys.g.dart \
+  --base-locale=en \
+  --validate-all
 ```
 
-By default, it uses:
-- `inputPath`: `assets/languages`
-- `outputPath`: `lib/localization_keys.g.dart`
-- `baseLocale`: `en` (uses `en.json` as source)
+## Migration from `1.x` to `2.0.0`
 
-Example using Spanish as the base language:
-```bash
-fvm dart run fluent_localization:generate assets/languages lib/localization_keys.g.dart es
-```
-
-This will create a file at `lib/localization_keys.g.dart` using `es.json` to generate the keys.
-
-### 2. Use it in your code
-Import the generated file and use the `context.loc` extension:
-
-```dart
-// Simple key
-Text(context.loc.title)
-
-// Key with arguments
-Text(context.loc.hello(name: 'John'))
-```
-
-## Manual Usage
-If you prefer not to use the generator:
-
-```dart
-final hello = context.tr('hello', args: {'name': 'John'});
-```
-
-## Example
-
-<img src="https://raw.githubusercontent.com/aosorio-avilez/flutter_fluent/main/resources/fluent_localization_example.png" width="400" />
+- Requires Dart `^3.14.0` and Flutter `>=3.50.0`.
+- Uses `material_ui: ^1.12.0` and `cupertino_ui: ^1.1.7` instead of legacy `flutter/material.dart` / `flutter/cupertino.dart`.
+- `LocalizationApi` now includes `currentLocale`, `localeListenable`, `setLocale`, `translatePlural`, `translateWithoutContext`, and `translatePluralWithoutContext`.

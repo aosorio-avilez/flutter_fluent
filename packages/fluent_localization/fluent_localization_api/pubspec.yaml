@@ -1,8 +1,15 @@
 name: fluent_localization_api
-description: A common interface for the fluent_localization package.
-version: 1.0.3
+description: Core localization contracts and typed APIs for Fluent SDK applications, supporting dynamic locales, pluralization, and multi-path fallbacks.
+version: 2.0.0
 resolution: workspace
 repository: https://github.com/aosorio-avilez/flutter_fluent/tree/main/packages/fluent_localization/fluent_localization_api
+issue_tracker: https://github.com/aosorio-avilez/flutter_fluent/issues
+topics:
+  - localization
+  - i18n
+  - intl
+  - flutter
+  - fluent-sdk
 
 environment:
   sdk: '^3.14.0'
@@ -13,4 +20,6 @@ dependencies:
     sdk: flutter
 
 dev_dependencies:
+  flutter_test:
+    sdk: flutter
   very_good_analysis: ^11.0.0
